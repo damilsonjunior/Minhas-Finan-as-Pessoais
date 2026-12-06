@@ -2435,7 +2435,7 @@ window.CFInvest={get:()=>JSON.parse(JSON.stringify(Store.get())),set:(d,soSeNovo
    <label>Forma<input id="iF" list="dF"></label>
    <div class="full ck-tn" id="kTn" hidden>Novo tipo. Ele conta como <label><input type="radio" name="iTn" value="out" checked> Saída</label><label><input type="radio" name="iTn" value="in"> Entrada</label><span class="mu">e passa a aparecer na lista de tipos.</span></div>
    <label>Categoria<input id="iC" list="dC"></label>
-   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;min-width:0"><label style="min-width:0">Mês<input id="iMm" inputmode="numeric" maxlength="2" placeholder="10" autocomplete="off" style="width:100%;min-width:0;box-sizing:border-box"></label><label style="min-width:0">Ano<input id="iMa" inputmode="numeric" maxlength="4" placeholder="2026" autocomplete="off" style="width:100%;min-width:0;box-sizing:border-box"></label></div>
+   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr);gap:6px;min-width:0"><style>#iMd,#iMm,#iMa{padding-left:6px!important;padding-right:6px!important;text-align:center}</style><label style="min-width:0" title="Opcional: data do lançamento na Conta Bancária. Sem dia, vale o dia 1.">Dia<input id="iMd" inputmode="numeric" maxlength="2" placeholder="1" autocomplete="off" style="width:100%;min-width:0;box-sizing:border-box"></label><label style="min-width:0">Mês<input id="iMm" inputmode="numeric" maxlength="2" placeholder="10" autocomplete="off" style="width:100%;min-width:0;box-sizing:border-box"></label><label style="min-width:0">Ano<input id="iMa" inputmode="numeric" maxlength="4" placeholder="2026" autocomplete="off" style="width:100%;min-width:0;box-sizing:border-box"></label></div>
    <label>Seção<input id="iS" list="dS"></label>
    <label>Subseção<input id="iU" list="dU"></label>
    <label>Valor (negativo = estorno)<input id="iV" inputmode="decimal" placeholder="1.234,56"></label>
@@ -2773,7 +2773,7 @@ function form(id){
  const lf=[...D].reverse().find(x=>!x.o),dm=e?e.m:new Date().getFullYear()*100+new Date().getMonth()+1;
  $('iT').value=e?e.t:'Despesa';$('kTn').hidden=true;document.querySelector('input[name="iTn"][value="out"]').checked=true;$('iF').value=e?(e.f||''):'';
  $('iC').value=e?e.c:'';$('iS').value=e&&e.s||'';$('iU').value=e&&e.u||'';
- $('iMm').value=String(mo(dm)).padStart(2,'0');$('iMa').value=String(yr(dm));
+ $('iMm').value=String(mo(dm)).padStart(2,'0');$('iMa').value=String(yr(dm));$('iMd').value=e&&e.dia?String(e.dia).padStart(2,'0'):'';
  $('iV').value=e?String(e.v).replace('.',','):'';$('iN').value=1;$('iN').disabled=!!e;
  $('iSi').value=e&&e.si||'';$('iO').checked=!!(e&&e.o);$('kO').hidden=!!e;
  const n=e?D.filter(x=>x.g===e.g).length:0;
@@ -2810,6 +2810,7 @@ function save(ev){
  if(!cc)return er('Informe a categoria.');
  if(!f0&&!orc)return er('Informe a forma.');
  if(!mm||mm[1]<1||mm[1]>12)return er('Informe o mês (1 a 12) e o ano com 4 dígitos, por exemplo 10 e 2026.');
+ const dTx=$('iMd').value.trim(),dia=dTx?+dTx:null;if(dTx&&!(/^\d{1,2}$/.test(dTx)&&dia>=1&&dia<=31))return er('O dia é opcional; se informar, use de 1 a 31.');
  if(v===null)return er('Informe um valor válido, como 1.234,56.');
  if(!(n>=1&&n<=60))return er('Parcelas devem estar entre 1 e 60.');
  if(o&&t==='Terceiros')return er('Orçamento não vale para Terceiros.');
@@ -2831,10 +2832,10 @@ function save(ev){
  snap();let msg;
  if(ed){
   const e=e0,fo=e.f,G=D.filter(x=>x.g===e.g),uma=G.length>1&&document.querySelector('input[name=esc]:checked').value==='uma';
-  if(G.length<2||uma){Object.assign(e,{t,f,c,s,u,v,si,m});msg=uma?'Alterações salvas só nesta parcela.':'Alterações salvas.'}
-  else{G.forEach(x=>{x.t=t;x.c=c;x.s=s;x.u=u;x.v=v;if(x.f===fo)x.f=f});Object.assign(e,{si,m});msg='Alterações salvas nas '+G.length+' linhas do cadastro.'}
+  if(G.length<2||uma){Object.assign(e,{t,f,c,s,u,v,si,m});if(dia)e.dia=dia;else delete e.dia;msg=uma?'Alterações salvas só nesta parcela.':'Alterações salvas.'}
+  else{G.forEach(x=>{x.t=t;x.c=c;x.s=s;x.u=u;x.v=v;if(x.f===fo)x.f=f});if(dia)e.dia=dia;else delete e.dia;Object.assign(e,{si,m});msg='Alterações salvas nas '+G.length+' linhas do cadastro.'}
  }else{
-  const g=nid++,mk=(fo,i,sx)=>{const x={id:nid++,g,t,f:fo,c,s,u,m:addM(m,i),v,si:sx,o};if(!o&&((t==='Despesa'&&fo==='Dinheiro')||t==='Provisão'||t==='Receita'))x.cc=1;return x};
+  const g=nid++,mk=(fo,i,sx)=>{const x={id:nid++,g,t,f:fo,c,s,u,m:addM(m,i),v,si:sx,o};if(dia&&i===0)x.dia=dia;if(!o&&((t==='Despesa'&&fo==='Dinheiro')||t==='Provisão'||t==='Receita'))x.cc=1;return x};
   if(t!=='Terceiros'||f==='Dinheiro'||o)for(let i=0;i<n;i++)D.push(mk(f,i,si));
   else{for(let i=0;i<n;i++)D.push(mk(f,i,null));for(let i=0;i<n;i++)D.push(mk('Dinheiro',i,si))}
   if(F.ini!==F.fim){if(m<F.ini)F.ini=m;if(m>F.fim)F.fim=m}
@@ -3712,6 +3713,7 @@ window.CFBank.sincronizarDespesas=function(L){
   let mud=0;{const vi=new Set(),n0=records.length;records=records.filter(r=>r.mov==null||(vi.has(r.mov)?false:(vi.add(r.mov),true)));mud+=n0-records.length}   // um registro por movimentação
   const porMov=new Map(records.filter(r=>r.mov!=null).map(r=>[r.mov,r])),mov=new Map(L.map(e=>[e.id,e]));
   const CC='CONTA CORRENTE';
+  const dataDe=e=>{const y=Math.floor(e.m/100),mo=e.m%100,ult=new Date(y,mo,0).getDate(),d=Math.min(Math.max(+e.dia||1,1),ult);return `${y}-${pad(mo)}-${pad(d)}`};   // dia informado na movimentação, ou 1
   const montar=e=>{const amt=Math.round(Math.abs(e.v)*100)/100,dsc=[e.c,e.s,e.u].filter(x=>x&&String(x).trim()).join(' · ');   // descrição: categoria · seção · subseção (as que existirem)
     if(tipo(e)==='x')return {description:[e.s,e.u].filter(x=>x&&String(x).trim()).join(' - '),account:CC,type:'Entrada',amount:amt,signedAmount:amt,rawValue:String(amt),transferFrom:'',transferTo:'',real:P(),realFrom:undefined,realTo:undefined};
     if(tipo(e)==='r'){const sa=e.v>0?amt:-amt;return {description:dsc,account:CC,type:e.v>0?'Entrada':'Saída',amount:amt,signedAmount:sa,rawValue:String(sa),transferFrom:'',transferTo:'',real:P(),realFrom:undefined,realTo:undefined}}
@@ -3722,10 +3724,10 @@ window.CFBank.sincronizarDespesas=function(L){
     if(!vale(e))continue;
     let r=porMov.get(e.id);
     if(!e.cc){if(r){e.cc=1}else continue}            // registro recuperado com "Desfazer" na Conta Bancária volta a ficar ligado
-    const ct=contaDe(e),sig=[tipo(e),e.s||'',e.u||'',e.c||'',e.v,e.m,ct?ct.id:''].join('|');
+    const ct=contaDe(e),sig=[tipo(e),e.s||'',e.u||'',e.c||'',e.v,e.m,ct?ct.id:'',e.dia||''].join('|');
     if(!r){const x=montar(e);if(x.realFrom===undefined){delete x.realFrom;delete x.realTo}
-      records.push({id:nextId++,date:hoje,rawDate:hoje,needsReview:false,...x,mov:e.id,movSig:sig});mud++}
-    else if(r.movSig!==sig){const x=montar(e);Object.assign(r,x,{movSig:sig});if(x.realFrom===undefined){delete r.realFrom;delete r.realTo}mud++}   // mantém a data do pagamento
+      const dd=dataDe(e);records.push({id:nextId++,date:dd,rawDate:dd,needsReview:false,...x,mov:e.id,movSig:sig});mud++}
+    else if(r.movSig!==sig){const x=montar(e),sv=String(r.movSig||'').split('|'),mudouData=sv[5]!==String(e.m)||(sv[7]||'')!==String(e.dia||'');Object.assign(r,x,{movSig:sig});if(mudouData||sv.length<8){const dd=dataDe(e);if(mudouData){r.date=dd;r.rawDate=dd}}if(x.realFrom===undefined){delete r.realFrom;delete r.realTo}mud++}   // mantém a data do pagamento
   }
   // a movimentação foi apagada, ou deixou de valer (não é mais Pago, mudou a forma ou a categoria): o registro ligado sai junto
   const n0=records.length;records=records.filter(r=>{if(r.mov==null)return true;const e=mov.get(r.mov);return !!e&&(!e.cc||vale(e))});
@@ -4081,7 +4083,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #stBar button{border:1px solid var(--h-ln,#d8dde3);background:transparent;color:inherit;border-radius:8px;padding:5px 11px;font:inherit;cursor:pointer}
 #stBar button:hover{background:rgba(127,127,127,.12)}
 </style>
-<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 1.5.7 - 02/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
+<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 1.5.8 - 06/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
 <script>
 document.querySelectorAll('.h-kpi').forEach(k=>{const ic=k.querySelector('.h-ico'),sv=ic&&ic.querySelector('svg');if(!sv||k.querySelector('.h-mark'))return;const c=sv.cloneNode(true);c.removeAttribute('width');c.removeAttribute('height');c.setAttribute('class','h-mark'+(ic.classList.contains('r')?' r':ic.classList.contains('n')?' n':''));c.setAttribute('stroke-width','1.2');c.setAttribute('aria-hidden','true');k.appendChild(c)});
 document.getElementById('stEx').onclick=()=>Store.exportar();
@@ -4449,7 +4451,7 @@ html.cf-lock #login{display:flex}
       </section>
       <section class="lp-feats" aria-label="O que o app faz"><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h2>Início</h2><p>O mês numa olhada: saldo, despesas, receitas, faturas dos cartões e a conferência entre o que foi pago e a conta.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><h2>Movimentações Financeiras</h2><p>Orçado × realizado por tipo, categoria e seção, com vários anos lado a lado e a fatura do cartão importada em poucos cliques.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></svg></div><h2>Conta Bancária</h2><p>Contas e subcontas com saldo. O que é marcado como pago entra sozinho na conta corrente.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg></div><h2>Meus Investimentos</h2><p>Carteira comparada ao CDI, ao IPCA e ao Ibovespa, proventos, projeções e o imposto de cada resgate.</p></article></section>
     </main>
-    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 1.5.7 - 02/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
+    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 1.5.8 - 06/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
   </div>
 </div>
 <script>
