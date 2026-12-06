@@ -2425,6 +2425,8 @@ window.CFInvest={get:()=>JSON.parse(JSON.stringify(Store.get())),set:(d,soSeNovo
   <div class="dh"><h2>Alterar situação em lote</h2><button class="lk" id="xB">Fechar</button></div>
   <p id="bT"></p>
   <label>Nova situação (deixe vazio para limpar)<input id="iB" list="dB"></label><datalist id="dB"></datalist>
+  <label id="kBd">Data na Conta Bancária<input id="iBd" type="date"></label>
+  <p class="mu" id="bDh" style="font-size:12.5px;margin:-4px 0 8px"></p>
   <p class="err" id="bW"></p>
   <div class="fa"><button type="button" class="btn" id="cB">Cancelar</button><button type="button" class="btn pri" id="bA">Aplicar</button></div>
  </div>
@@ -2897,7 +2899,7 @@ $('pL').onclick=e=>{
 document.onkeydown=e=>{if(e.key==='Escape')$('dr').hidden=true};
 let B={ids:[]};
 function bulk(ids){
- B.ids=ids;$('iB').value='Pago';
+ B.ids=ids;$('iB').value='Pago';{const h=new Date(),p2=n=>String(n).padStart(2,'0');$('iBd').value=`${h.getFullYear()}-${p2(h.getMonth()+1)}-${p2(h.getDate())}`}
  $('dB').innerHTML=uniq(D.map(e=>e.si)).map(x=>`<option value="${esc(x)}">`).join('');
  bupd();show('pB');
 }
@@ -2909,13 +2911,16 @@ function bupd(){
  $('bW').textContent=sub?'Atenção: '+sub+' já têm outra situação e serão substituídas.':'';
  $('bA').textContent=v?'Marcar '+L.length+' como “'+v+'”':'Limpar situação de '+L.length;
  $('bA').disabled=!L.length;
+ const pg=/^pago$/i.test(v),novos=L.filter(e=>!/^pago$/i.test(String(e.si||'').trim())).length;$('kBd').hidden=!pg;$('bDh').hidden=!pg;
+ $('bDh').textContent=pg?(novos?`Vale para os ${novos} lançamento(s) que passam a Pago e vão para a Conta Bancária (despesa em Dinheiro, receita, provisão, Terceiros em Dinheiro). Os que já estavam Pago não mudam.`:'Todos já estão como Pago: a data deles na Conta Bancária não muda.'):'';
 }
 $('bB').onclick=()=>bulk(D.filter(match).map(e=>e.id));
 $('iB').oninput=bupd;
 $('xB').onclick=$('cB').onclick=()=>{$('dr').hidden=true};
 $('bA').onclick=()=>{
  const v=$('iB').value.trim()||null,S=new Set(B.ids);
- snap();D.forEach(e=>{if(S.has(e.id))e.si=v});
+ const pg=v&&/^pago$/i.test(v),dt0=$('iBd').value;if(pg&&!/^\d{4}-\d{2}-\d{2}$/.test(dt0)){$('bW').textContent='Informe a data do pagamento.';return}
+ snap();D.forEach(e=>{if(!S.has(e.id))return;const era=/^pago$/i.test(String(e.si||'').trim());e.si=v;if(pg){if(!era)e.dpg=dt0}else delete e.dpg});
  $('dr').hidden=true;refresh();toast('Situação atualizada em '+S.size+' lançamento(s).');
 };
 function repl(){
@@ -3713,7 +3718,7 @@ window.CFBank.sincronizarDespesas=function(L){
   let mud=0;{const vi=new Set(),n0=records.length;records=records.filter(r=>r.mov==null||(vi.has(r.mov)?false:(vi.add(r.mov),true)));mud+=n0-records.length}   // um registro por movimentação
   const porMov=new Map(records.filter(r=>r.mov!=null).map(r=>[r.mov,r])),mov=new Map(L.map(e=>[e.id,e]));
   const CC='CONTA CORRENTE';
-  const dataDe=e=>{const y=Math.floor(e.m/100),mo=e.m%100,ult=new Date(y,mo,0).getDate(),d=Math.min(Math.max(+e.dia||1,1),ult);return `${y}-${pad(mo)}-${pad(d)}`};   // dia informado na movimentação, ou 1
+  const dataDe=e=>{if(e.dpg&&/^\d{4}-\d{2}-\d{2}$/.test(e.dpg))return e.dpg;const y=Math.floor(e.m/100),mo=e.m%100,ult=new Date(y,mo,0).getDate(),d=Math.min(Math.max(+e.dia||1,1),ult);return `${y}-${pad(mo)}-${pad(d)}`};   // dia informado na movimentação, ou 1
   const montar=e=>{const amt=Math.round(Math.abs(e.v)*100)/100,dsc=[e.c,e.s,e.u].filter(x=>x&&String(x).trim()).join(' · ');   // descrição: categoria · seção · subseção (as que existirem)
     if(tipo(e)==='x')return {description:[e.s,e.u].filter(x=>x&&String(x).trim()).join(' - '),account:CC,type:'Entrada',amount:amt,signedAmount:amt,rawValue:String(amt),transferFrom:'',transferTo:'',real:P(),realFrom:undefined,realTo:undefined};
     if(tipo(e)==='r'){const sa=e.v>0?amt:-amt;return {description:dsc,account:CC,type:e.v>0?'Entrada':'Saída',amount:amt,signedAmount:sa,rawValue:String(sa),transferFrom:'',transferTo:'',real:P(),realFrom:undefined,realTo:undefined}}
@@ -3724,10 +3729,10 @@ window.CFBank.sincronizarDespesas=function(L){
     if(!vale(e))continue;
     let r=porMov.get(e.id);
     if(!e.cc){if(r){e.cc=1}else continue}            // registro recuperado com "Desfazer" na Conta Bancária volta a ficar ligado
-    const ct=contaDe(e),sig=[tipo(e),e.s||'',e.u||'',e.c||'',e.v,e.m,ct?ct.id:'',e.dia||''].join('|');
+    const ct=contaDe(e),sig=[tipo(e),e.s||'',e.u||'',e.c||'',e.v,e.m,ct?ct.id:'',e.dia||'',e.dpg||''].join('|');
     if(!r){const x=montar(e);if(x.realFrom===undefined){delete x.realFrom;delete x.realTo}
       const dd=dataDe(e);records.push({id:nextId++,date:dd,rawDate:dd,needsReview:false,...x,mov:e.id,movSig:sig});mud++}
-    else if(r.movSig!==sig){const x=montar(e),sv=String(r.movSig||'').split('|'),mudouData=sv[5]!==String(e.m)||(sv[7]||'')!==String(e.dia||'');Object.assign(r,x,{movSig:sig});if(mudouData||sv.length<8){const dd=dataDe(e);if(mudouData){r.date=dd;r.rawDate=dd}}if(x.realFrom===undefined){delete r.realFrom;delete r.realTo}mud++}   // mantém a data do pagamento
+    else if(r.movSig!==sig){const x=montar(e),sv=String(r.movSig||'').split('|'),mudouData=sv[5]!==String(e.m)||(sv[7]||'')!==String(e.dia||'')||(sv[8]||'')!==String(e.dpg||'');Object.assign(r,x,{movSig:sig});if(mudouData||sv.length<8){const dd=dataDe(e);if(mudouData){r.date=dd;r.rawDate=dd}}if(x.realFrom===undefined){delete r.realFrom;delete r.realTo}mud++}   // mantém a data do pagamento
   }
   // a movimentação foi apagada, ou deixou de valer (não é mais Pago, mudou a forma ou a categoria): o registro ligado sai junto
   const n0=records.length;records=records.filter(r=>{if(r.mov==null)return true;const e=mov.get(r.mov);return !!e&&(!e.cc||vale(e))});
