@@ -3134,7 +3134,7 @@ function ftS1(){
  if(!FT.m)FT.m=cur;
  FT.step=1;$('fatT').textContent='Cadastrar fatura · 1 de 3';
  $('fatB').innerHTML=ftRascHtml()+`<p class="ft-p">Envie o arquivo da fatura do cartão (PDF, OFX ou CSV) e informe o mês em que ela vence, que é como seus lançamentos estão organizados: a fatura que vence em outubro entra em outubro.</p>
- <div class="ft-g"><label>Cartão<select id="ftCard"><option>Nubank</option><option>BB</option></select></label>
+ <div class="ft-g"><label>Cartão<select id="ftCard"><option>Nubank</option><option>BB</option><option>PicPay</option></select></label>
  <label>Mês da fatura<select id="ftMo"></select></label><label>Ano<select id="ftYr"></select></label>
  <label class="ft-fl">Arquivo da fatura<input type="file" id="ftFile" accept=".ofx,.csv,.txt,.pdf,text/csv,application/pdf"></label></div>
  <label class="ck" id="ftInvL" hidden><input type="checkbox" id="ftInv"> Neste CSV os valores negativos são compras (inverter os sinais)</label>
@@ -3180,6 +3180,18 @@ function ftPdfParse(L){
  const txt=L.join('\n'),MM=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
  const R='(?:([−\\-–])\\s*)?R\\$\\s*(?:([−\\-–])\\s*)?(\\d{1,3}(?:\\.\\d{3})*,\\d{2})';
  const val=(m,i)=>{const v=parseFloat(m[i+2].replace(/\./g,'').replace(',','.'));return (m[i]||m[i+1])?-v:v};
+ if(/picpay/i.test(txt)&&!/nu pagamentos|ourocard/i.test(txt)){
+  const pl=[];let pt=null,pd=null;
+  const dm=txt.match(/Vencimento:?\s*(\d{2})\/(\d{2})\/(\d{4})/i);if(dm)pd={y:+dm[3],m:+dm[2]};
+  const tm=txt.match(/Total da (?:sua )?fatura\s+R\$\s*(-?)\s*(\d{1,3}(?:\.\d{3})*,\d{2})/i);if(tm)pt=(tm[1]?-1:1)*parseFloat(tm[2].replace(/\./g,'').replace(',','.'));
+  const fim=L.findIndex(l=>/total geral dos lan[cç]amentos/i.test(l)),LL=fim>=0?L.slice(0,fim):L;
+  const re=/(?:^|\s)(\d{2})\/(\d{2})\s+(.+?)\s+(-?\s?\d{1,3}(?:\.\d{3})*,\d{2})(?=\s|$)/g;
+  LL.forEach(l=>{if(/vencimento:|fechamento:|dia do corte/i.test(l))return;let m;re.lastIndex=0;while((m=re.exec(l))){
+   const mo=+m[2];if(mo<1||mo>12)continue;const y=pd?(mo>pd.m?pd.y-1:pd.y):new Date().getFullYear();
+   const v=parseFloat(m[4].replace(/\s/g,'').replace(/\./g,'').replace(',','.'));
+   pl.push({date:`${y}-${m[2]}-${m[1]}`,title:m[3].trim(),amount:v})}});
+  return {lines:pl,total:pt,card:'PicPay',due:pd};
+ }
  const bb=/ourocard|banco do brasil/i.test(txt)&&!/nu pagamentos/i.test(txt);
  const lines=[];let total=null,due=null,card=bb?'BB':(/nubank|nu pagamentos/i.test(txt)?'Nubank':'');
  if(bb){
@@ -3212,7 +3224,7 @@ async function ftLoad(file){
  else{const h=(txt.split(/\r?\n/)[0]||'').toLowerCase();if(/identificador/.test(h)||/saldo/.test(h))throw new Error(EXT);FT.raw=ftCsvLines(txt)}
  if(!FT.raw.length)throw new Error('Não encontrei lançamentos nesse arquivo.');
  const mn=file.name.match(/(\d{4})-(\d{2})-\d{2}/),last=FT.raw.map(r=>r.date).filter(Boolean).sort().pop()||'';
- if(pdf&&FT.pdfCard)FT.card=FT.pdfCard;else if(/nubank/i.test(file.name))FT.card='Nubank';else if(/\bbb\b|banco.?do.?brasil|ourocard/i.test(file.name))FT.card='BB';
+ if(pdf&&FT.pdfCard)FT.card=FT.pdfCard;else if(/nubank/i.test(file.name))FT.card='Nubank';else if(/\bbb\b|banco.?do.?brasil|ourocard/i.test(file.name))FT.card='BB';else if(/picpay/i.test(file.name))FT.card='PicPay';
  ftBuild();ftInfo();
 }
 function ftS2(){
@@ -4088,7 +4100,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #stBar button{border:1px solid var(--h-ln,#d8dde3);background:transparent;color:inherit;border-radius:8px;padding:5px 11px;font:inherit;cursor:pointer}
 #stBar button:hover{background:rgba(127,127,127,.12)}
 </style>
-<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 1.5.8 - 06/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
+<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 1.6.0 - 10/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
 <script>
 document.querySelectorAll('.h-kpi').forEach(k=>{const ic=k.querySelector('.h-ico'),sv=ic&&ic.querySelector('svg');if(!sv||k.querySelector('.h-mark'))return;const c=sv.cloneNode(true);c.removeAttribute('width');c.removeAttribute('height');c.setAttribute('class','h-mark'+(ic.classList.contains('r')?' r':ic.classList.contains('n')?' n':''));c.setAttribute('stroke-width','1.2');c.setAttribute('aria-hidden','true');k.appendChild(c)});
 document.getElementById('stEx').onclick=()=>Store.exportar();
@@ -4456,7 +4468,7 @@ html.cf-lock #login{display:flex}
       </section>
       <section class="lp-feats" aria-label="O que o app faz"><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h2>Início</h2><p>O mês numa olhada: saldo, despesas, receitas, faturas dos cartões e a conferência entre o que foi pago e a conta.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><h2>Movimentações Financeiras</h2><p>Orçado × realizado por tipo, categoria e seção, com vários anos lado a lado e a fatura do cartão importada em poucos cliques.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></svg></div><h2>Conta Bancária</h2><p>Contas e subcontas com saldo. O que é marcado como pago entra sozinho na conta corrente.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg></div><h2>Meus Investimentos</h2><p>Carteira comparada ao CDI, ao IPCA e ao Ibovespa, proventos, projeções e o imposto de cada resgate.</p></article></section>
     </main>
-    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 1.5.8 - 06/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
+    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 1.6.0 - 10/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
   </div>
 </div>
 <script>
