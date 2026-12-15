@@ -1,11 +1,20 @@
-name: Atualizar índices (CDI, IPCA, Ibovespa)
+name: Atualizar índices (CDI, IPCA, Ibovespa e Bitcoin)
 
 on:
   schedule:
-    - cron: '17 11 * * *'   # 08:17 em Brasília: pega o CDI do dia útil anterior
-    - cron: '47 22 * * *'   # 19:47 em Brasília: pega o fechamento do Ibovespa do dia
-  workflow_dispatch: {}     # botão "Run workflow" para rodar na hora
+    # Horários em UTC. Brasília é UTC-3 (sem horário de verão).
+    - cron: '17 11 * * 1-5'  # 08:17 em dias úteis: pega o CDI do dia útil anterior
+    - cron: '47 22 * * *'    # 19:47 todo dia: fechamento do Ibovespa e Bitcoin
+  workflow_dispatch:
+    inputs:
+      completo:
+        description: 'Buscar as séries desde o início (em vez de só o trecho recente)'
+        type: boolean
+        default: false
 
+# contents: o bot commita o index.html atualizado.
+# pages: commits feitos pelo GITHUB_TOKEN podem não disparar a publicação do
+# GitHub Pages; por isso o último passo pede a publicação explicitamente.
 permissions:
   contents: write
   pages: write
@@ -17,23 +26,80 @@ concurrency:
 jobs:
   atualizar:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # histórico completo, para poder atualizar a base antes do push
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
       - name: Buscar índices e atualizar o index.html
-        run: python3 scripts/atualizar_indices.py index.html
-      - name: Salvar no repositório (só se mudou)
+        id: indices
+        env:
+          COMPLETO: ${{ inputs.completo }}
         run: |
-          if git diff --quiet; then echo "Nada mudou."; exit 0; fi
+          set +e
+          if [ "$COMPLETO" = "true" ]; then EXTRA="--full"; else EXTRA=""; fi
+          python3 scripts/atualizar_indices.py index.html $EXTRA
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Salvar no repositório (só se mudou)
+        id: salvar
+        env:
+          COMPLETO: ${{ inputs.completo }}
+          CDI_ATE: ${{ steps.indices.outputs.cdi_ate }}
+          IBOV_ATE: ${{ steps.indices.outputs.ibov_ate }}
+        run: |
+          set -e
+          if git diff --quiet -- index.html; then
+            echo "Nada mudou."
+            exit 0
+          fi
           git config user.name "atualizador-de-indices"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git commit -m "Índices atualizados em $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M')"
-          git push
+          if [ "$COMPLETO" = "true" ]; then EXTRA="--full"; else EXTRA=""; fi
+
+          # Se alguém subiu algo (ex.: upload manual do index.html) enquanto o
+          # workflow rodava, reaplica a atualização sobre a versão nova em vez
+          # de tentar rebase numa linha gigante, que conflitaria.
+          # Na 1ª tentativa usa o resultado do passo anterior. Nas seguintes
+          # (push recusado) sempre recomeça da main atual e reaplica, porque o
+          # reset depois da recusa desfaz a atualização local.
+          for tentativa in 1 2 3; do
+            git fetch origin main
+            if [ "$tentativa" -gt 1 ] || [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+              echo "Reaplicando os índices sobre a main atual (tentativa $tentativa)."
+              git reset --hard origin/main
+              python3 scripts/atualizar_indices.py index.html $EXTRA || true
+              if git diff --quiet -- index.html; then
+                echo "Nada mudou sobre a versão atual."
+                exit 0
+              fi
+            fi
+            git add index.html
+            git commit -m "Índices atualizados em $(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M') (CDI até ${CDI_ATE:-?}, Ibovespa até ${IBOV_ATE:-?})"
+            if git push origin HEAD:main; then
+              echo "publicado=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Push recusado (tentativa $tentativa); tentando de novo."
+            sleep $((tentativa * 10))
+          done
+          echo "::error::Não consegui publicar a atualização dos índices."
+          exit 1
+
       - name: Pedir nova publicação do site (GitHub Pages)
-        if: success()
+        if: steps.salvar.outputs.publicado == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "O Pages publica sozinho a partir do commit."
+
+      # O script sai com código 2 quando o CDI está defasado demais. As
+      # atualizações parciais já foram salvas acima; aqui só sinalizamos.
+      - name: Sinalizar erro ou defasagem crítica
+        if: steps.indices.outputs.codigo != '0'
+        run: |
+          echo "::error::O atualizador saiu com código ${{ steps.indices.outputs.codigo }} (2 = CDI defasado além do limite)."
+          exit 1
