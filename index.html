@@ -193,6 +193,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #hDif .tv{font-size:11.5px;font-weight:600}
 #hDif .tv.g{fill:var(--h-g)}#hDif .tv.r{fill:var(--h-r)}
 #hDif .bz{fill:var(--h-mu)}
+#hFlx{width:100%}#hFlx svg{display:block;font-family:Manrope,system-ui,sans-serif}#hFlx .gl{stroke:var(--h-ln)}#hFlx .z0{stroke:var(--h-mu)}#hFlx .tx{fill:var(--h-mu);font-size:12px}
+#hFlx .bt.p{fill:var(--h-pos)}#hFlx .bt.n{fill:var(--h-r)}#hFlx .bc{stroke-width:1.3}#hFlx .bc.p{fill:url(#hfP);stroke:var(--h-pos)}#hFlx .bc.n{fill:url(#hfN);stroke:var(--h-r)}#hFlx .hp{stroke:var(--h-pos);stroke-width:2}#hFlx .hn{stroke:var(--h-r);stroke-width:2}
+#hFlx .tv{font-size:10.5px;font-weight:600}#hFlx .tq{font-size:11.5px;font-weight:700}#hFlx .ct{stroke:var(--h-mu);stroke-dasharray:4 4}#hFlx .cl{fill:var(--h-mu);font-size:11px}#hFlx .qb{stroke:var(--h-sf);stroke-width:2.5;fill:none}#hFlx .tv.p{fill:var(--h-pos)}#hFlx .tv.n{fill:var(--h-r)}
+.h-leg .ft i{background:var(--h-mu)}.h-leg .fc i{background:repeating-linear-gradient(45deg,var(--h-mu) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1.3px var(--h-mu)}.h-leg .fp i{background:var(--h-pos)}.h-leg .fn i{background:var(--h-r)}
+:root{--h-amb:#b7791f}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--h-amb:#f0b45a}}:root[data-theme="dark"]{--h-amb:#f0b45a}
 #hDif .tv.n{fill:var(--h-mu)}
 .h-cap{font-size:12px;color:var(--h-mu)}
 .h-empty{margin:8px 0 0;color:var(--h-mu);font-size:14px}
@@ -453,6 +458,7 @@ thead tr+tr th{top:43px}
     <article class="h-card"><div class="h-ch"><h2>Movimentações recentes</h2><button type="button" class="h-link" data-page="bank">Ver todas<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div><ul class="h-list h-rec" id="hRecent"></ul></article>
     <article class="h-card"><div class="h-ch"><h2>Próximos vencimentos</h2><button type="button" class="h-link" data-page="movements">Ver todas<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div><p class="h-cap h-sub" id="hTopS"></p><ul class="h-list h-rec h-due" id="hTop"></ul></article>
     <article class="h-card h-wide"><div class="h-ch"><h2>Orçado × Realizado em <span id="hDifY"></span></h2><div class="h-leg"><span><i></i>Realizado acima do orçado</span><span class="r"><i></i>Realizado abaixo do orçado</span><span class="n"><i></i>Total não alocado</span></div></div><p class="h-cap h-sub">Diferença entre o realizado e o orçado (receitas menos despesas, provisões e terceiros). A altura da barra mostra o tamanho da diferença; a cor mostra o sentido. A penúltima barra é o total do ano e a última é o total com situação “Não alocado” no realizado do ano.</p><div id="hDif"></div></article>
+    <article class="h-card h-wide"><div class="h-ch"><h2>Fluxo de caixa em <span id="hFlxY"></span></h2><div class="h-leg"><span class="ft"><i></i>Conta toda (cor sólida)</span><span class="fc"><i></i>Só a Conta corrente (hachurado)</span><span class="fp"><i></i>Positivo</span><span class="fn"><i></i>Negativo</span></div></div><p class="h-cap h-sub" id="hFlxS">Entradas menos saídas de cada mês na Conta Bancária, pela data do lançamento.</p><div id="hFlx"></div></article>
   </div>
   <div class="h-check" id="hCheck" hidden></div>
 </section>
@@ -2442,12 +2448,13 @@ window.CFInvest={get:()=>JSON.parse(JSON.stringify(Store.get())),set:(d,soSeNovo
    <label>Subseção<input id="iU" list="dU"></label>
    <label>Valor (negativo = estorno)<input id="iV" inputmode="decimal" placeholder="1.234,56"></label>
    <label>Parcelas<input id="iN" type="number" min="1" max="60" value="1"></label>
+   <div class="full" id="kMs"><style>#iN:disabled,#iMm:disabled{opacity:.45}#kMs .ms-h{font-size:12px;color:var(--mu);display:flex;gap:8px;align-items:center;flex-wrap:wrap}#kMs .ms{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:4px}#kMs .ms button{border:1px solid var(--ln);background:none;color:var(--tx);border-radius:6px;padding:5px 0;font-size:12px;cursor:pointer;min-width:0}#kMs .ms button[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:#fff}#kMs .ms-a{border:0;background:none;color:var(--ac);font-size:12px;padding:0;cursor:pointer;text-decoration:underline}@media (max-width:700px){#kMs .ms{grid-template-columns:repeat(6,minmax(0,1fr))}}</style><div class="ms-h"><span id="msT">Ou escolha os meses (cada mês vira um lançamento separado)</span><button type="button" class="ms-a" id="msAll">todos</button><button type="button" class="ms-a" id="msNo">limpar</button></div><div class="ms" id="iMs"></div></div>
    <label class="full">Situação ou pessoa<input id="iSi" placeholder="Pago, Não alocado, nome da pessoa…"></label>
    <label class="ck full" id="kO"><input type="checkbox" id="iO"> Orçamento (planejado para o ano)</label>
    <label class="ck full" id="kP"><input type="checkbox" id="iP"> Puxar do não alocado (mesma categoria e seção)</label>
    <div class="full" id="kA" hidden>
-    <label class="ck"><input type="radio" name="esc" value="todas" checked> Todas as parcelas<span id="nA" hidden></span></label>
-    <label class="ck"><input type="radio" name="esc" value="uma"> Só esta parcela</label>
+    <label class="ck"><input type="radio" name="esc" value="uma" checked> Só esta parcela</label>
+    <label class="ck"><input type="radio" name="esc" value="todas"> Todas as parcelas<span id="nA" hidden></span></label>
     
    </div>
    <div class="err full" id="er"></div>
@@ -2767,6 +2774,19 @@ function suggest(){
  $('dS').innerHTML=uniq(D.filter(e=>!c||e.c===c).map(e=>e.s)).map(x=>`<option value="${esc(x)}">`).join('');
  $('dU').innerHTML=uniq(D.filter(e=>(!c||e.c===c)&&(!s||e.s===s)).map(e=>e.u)).map(x=>`<option value="${esc(x)}">`).join('');
 }
+const MS_AB=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function msSel(){return [...document.querySelectorAll('#iMs button[aria-pressed="true"]')].map(b=>+b.dataset.m)}
+function msUpd(){
+ const k=msSel(),on=k.length>0,a=$('iMa').value.trim();
+ $('iN').disabled=on||!!ed;if(on)$('iN').value=1;$('iMm').disabled=on;
+ if(on)$('iMm').value=String(k[0]).padStart(2,'0');
+ $('msT').textContent=on?(k.length+' mês(es) de '+(a||'—')+': cada um vira um lançamento separado'):'Ou escolha os meses (cada mês vira um lançamento separado)';
+ try{updP()}catch(_){}
+}
+function msReset(edit){
+ $('iMs').innerHTML=MS_AB.map((n,i)=>`<button type="button" data-m="${i+1}" aria-pressed="false">${n}</button>`).join('');
+ $('kMs').hidden=!!edit;$('iMm').disabled=false;msUpd();
+}
 function form(id){
  ed=id||null;pend='';const e=ed&&D.find(x=>x.id===ed);
  $('fH').textContent=e?'Editar movimentação':'Nova movimentação';
@@ -2779,7 +2799,7 @@ function form(id){
  $('iV').value=e?String(e.v).replace('.',','):'';$('iN').value=1;$('iN').disabled=!!e;
  $('iSi').value=e&&e.si||'';$('iO').checked=!!(e&&e.o);$('kO').hidden=!!e;
  const n=e?D.filter(x=>x.g===e.g).length:0;
- $('kA').hidden=n<2;$('nA').textContent=n;document.querySelector('input[name=esc][value=todas]').checked=true;
+ $('kA').hidden=n<2;$('nA').textContent=n;document.querySelector('input[name=esc][value=uma]').checked=true;msReset(!!e);
  $('er').textContent='';$('iP').checked=false;suggest();updP();show('pF');
 }
 function pv(s){
@@ -2807,7 +2827,7 @@ function save(ev){
  const t=tpCanon($('iT').value),o=$('iO').checked&&!ed,e0=ed&&D.find(x=>x.id===ed),orc=o||!!(e0&&e0.o);
  const er=x=>{$('er').textContent=x;return false};
  if(!t)return er('Informe o tipo.');
- const si=$('iSi').value.trim()||null,v=pv($('iV').value),n=+$('iN').value,mm=(/^\d{1,2}$/.test($('iMm').value.trim())&&/^(\d{2}|\d{4})$/.test($('iMa').value.trim()))?[null,$('iMm').value.trim(),$('iMa').value.trim()]:null;
+ const MSs=ed?[]:msSel(),si=$('iSi').value.trim()||null,v=pv($('iV').value),n=MSs.length?1:+$('iN').value,mm=(/^\d{1,2}$/.test($('iMm').value.trim())&&/^(\d{2}|\d{4})$/.test($('iMa').value.trim()))?[null,$('iMm').value.trim(),$('iMa').value.trim()]:null;
  const f0=$('iF').value.trim(),cc=$('iC').value.trim();
  if(!cc)return er('Informe a categoria.');
  if(!f0&&!orc)return er('Informe a forma.');
@@ -2826,7 +2846,7 @@ function save(ev){
   const it=D.filter(x=>!x.o&&x.t==='Despesa'&&x.si==='Não alocado'&&yr(x.m)===yr(m)&&x.c===c&&(x.s||null)===s).sort((a,b)=>(((a.u||null)===u?0:1)-((b.u||null)===u?0:1))||a.m-b.m);
   const av=it.reduce((q,x)=>q+x.v,0);
   if(av<=.004)return er('Não encontrei despesa não alocada de '+yr(m)+' em “'+[c,s].filter(Boolean).join(' › ')+'”. Confira a categoria e a seção, ou desmarque “Puxar do não alocado”.');
-  pu={it,av,tot:Math.round(v*n*100)/100};
+  pu={it,av,tot:Math.round(v*n*(MSs.length||1)*100)/100};
  }
  const w2=pu&&pu.av<pu.tot-.001?'Há só '+fmt(pu.av)+' não alocados nessa categoria e seção para '+fmt(pu.tot)+' cadastrados. Clique de novo para puxar '+fmt(pu.av)+' e cadastrar a despesa inteira':'';
  const wa=[w&&w+'. Corrija ou clique de novo para criar como novo',w2].filter(Boolean).join('. ');
@@ -2837,12 +2857,16 @@ function save(ev){
   if(G.length<2||uma){Object.assign(e,{t,f,c,s,u,v,si,m});if(dia)e.dia=dia;else delete e.dia;msg=uma?'Alterações salvas só nesta parcela.':'Alterações salvas.'}
   else{G.forEach(x=>{x.t=t;x.c=c;x.s=s;x.u=u;x.v=v;if(x.f===fo)x.f=f});if(dia)e.dia=dia;else delete e.dia;Object.assign(e,{si,m});msg='Alterações salvas nas '+G.length+' linhas do cadastro.'}
  }else{
-  const g=nid++,mk=(fo,i,sx)=>{const x={id:nid++,g,t,f:fo,c,s,u,m:addM(m,i),v,si:sx,o};if(dia&&i===0)x.dia=dia;if(!o&&((t==='Despesa'&&fo==='Dinheiro')||t==='Provisão'||t==='Receita'))x.cc=1;return x};
-  if(t!=='Terceiros'||f==='Dinheiro'||o)for(let i=0;i<n;i++)D.push(mk(f,i,si));
-  else{for(let i=0;i<n;i++)D.push(mk(f,i,null));for(let i=0;i<n;i++)D.push(mk('Dinheiro',i,si))}
-  if(F.ini!==F.fim){if(m<F.ini)F.ini=m;if(m>F.fim)F.fim=m}
+  const ini=D.length,blocos=MSs.length?MSs.map(k=>yr(m)*100+k):[m];
+  blocos.forEach(m0=>{
+   const g=nid++,mk=(fo,i,sx)=>{const x={id:nid++,g,t,f:fo,c,s,u,m:addM(m0,i),v,si:sx,o};if(dia&&(MSs.length||i===0))x.dia=dia;if(!o&&((t==='Despesa'&&fo==='Dinheiro')||t==='Provisão'||t==='Receita'))x.cc=1;return x};
+   if(t!=='Terceiros'||f==='Dinheiro'||o)for(let i=0;i<n;i++)D.push(mk(f,i,si));
+   else{for(let i=0;i<n;i++)D.push(mk(f,i,null));for(let i=0;i<n;i++)D.push(mk('Dinheiro',i,si))}
+  });
+  const m1=Math.min(...blocos),m2=Math.max(...blocos);
+  if(F.ini!==F.fim){if(m1<F.ini)F.ini=m1;if(m2>F.fim)F.fim=m2}
   if(o&&F.vis==='real')setVis('orc');
-  const nn=nid-g-1;msg='Cadastrado: '+nn+' linha(s).';
+  const nn=D.length-ini;msg='Cadastrado: '+nn+' linha(s)'+(MSs.length>1?' em '+MSs.length+' meses separados.':'.');
   window.__cfNovos=D.slice(-nn).map(x=>x.id);
   if(pu){
    let take=Math.min(pu.av,pu.tot);const got=take,resto=Math.round((pu.av-got)*100)/100;
@@ -2856,6 +2880,10 @@ function save(ev){
  if(novo){form();$('iT').focus()}
 }
 $('fm').onsubmit=save;
+$('iMs').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');msUpd()};
+$('msAll').onclick=()=>{document.querySelectorAll('#iMs button').forEach(b=>b.setAttribute('aria-pressed','true'));msUpd()};
+$('msNo').onclick=()=>{document.querySelectorAll('#iMs button').forEach(b=>b.setAttribute('aria-pressed','false'));msUpd()};
+$('iMa').addEventListener('input',msUpd);
 $('iC').oninput=$('iS').oninput=suggest;
 $('cF').onclick=$('xF').onclick=()=>{$('dr').hidden=true};
 $('bN').onclick=()=>form();
@@ -3625,6 +3653,54 @@ function difChart() {
 }
 
 const CC = 'CONTA CORRENTE';
+function fluxoMes(Y) {
+  const t = Array(12).fill(0), c = Array(12).fill(0), tem = Array(12).fill(false);
+  for (const r of getRecords()) {
+    const d = String(r.date || ''); if (+d.slice(0, 4) !== Y) continue;
+    const i = +d.slice(5, 7) - 1; if (!(i >= 0 && i < 12)) continue;
+    if (r.type === 'Transferência') {
+      if (r.transferFrom === CC) { c[i] -= r.amount || 0; tem[i] = true; }
+      if (r.transferTo === CC) { c[i] += r.amount || 0; tem[i] = true; }
+    } else if (r.signedAmount !== null && r.signedAmount !== undefined) {
+      t[i] += r.signedAmount; tem[i] = true;
+      if (r.account === CC) c[i] += r.signedAmount;
+    }
+  }
+  return {t, c, tem};
+}
+function fluxoChart() {
+  const host = $('hFlx'); if (!host || !getRecords) return;
+  const Y = Math.floor(ref / 100); $('hFlxY').textContent = Y;
+  const fx = fluxoMes(Y), idx = fx.tem.map((b, i) => b ? i : -1).filter(i => i >= 0);
+  const sT = idx.reduce((q, i) => q + fx.t[i], 0), sC = idx.reduce((q, i) => q + fx.c[i], 0), sg = v => ((v < 0 ? '− ' : '+ ') + brl(Math.abs(v))).replace(/\s/g, '\u00a0');
+  $('hFlxS').textContent = 'Entradas menos saídas de cada mês na Conta Bancária, pela data do lançamento. A altura da barra mostra o tamanho do fluxo; a cor mostra o sentido. O topo do gráfico é 3 vezes a média dos meses: barra maior que isso vai até o topo, com corte, e mostra o valor escrito. No ano: conta ' + sg(sT) + ' · conta corrente ' + sg(sC) + '. Na conta toda, as transferências entre subcontas se anulam; na conta corrente, as transferências para as outras subcontas contam como saída e as que voltam, como entrada.';
+  if (!idx.length) { host.innerHTML = '<p class="h-empty">Sem lançamentos na Conta Bancária em ' + Y + '.</p>'; return; }
+  const W = Math.max(280, host.clientWidth || 600), H = 270, R = 12, B = 32;
+  const lv = idx.flatMap(i => [Math.abs(fx.t[i]), Math.abs(fx.c[i])]).filter(v => v >= .005), media = lv.length ? lv.reduce((q, v) => q + v, 0) / lv.length : 0, corte = media * 3, cortar = lv.length > 1 && Math.max(...lv) > corte, T = cortar ? 48 : 22, hiV = Math.max(1, cortar ? corte : Math.max(0, ...lv)), loV = 0, raw = (hiV - loV) / 5, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(f => f * p).find(s => s >= raw), topo = cortar ? corte : Math.ceil(hiV / step) * step, fundo = Math.floor(loV / step) * step;
+  const L = fundo < 0 ? 84 : 70, unit = (W - L - R) / 12, narrow = unit < 28, labels = unit >= 52;
+  const ticks = []; for (let v = fundo; v <= topo + (cortar ? -step * .35 : step / 2); v += step) ticks.push(Math.abs(v) < step / 1e6 ? 0 : v);
+  const cx = i => L + (i + .5) * unit, y = v => T + (H - T - B) * (topo - v) / (topo - fundo), base = y(0);
+  const tk = v => (v < 0 ? '−' : '') + brl(Math.abs(v)).replace(',00', ''), num = n => (n < 0 ? '−' : '+') + Math.abs(n).toLocaleString('pt-BR', {maximumFractionDigits: 0});
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fluxo de caixa mensal em ${Y}: conta ${num(sT)} reais no ano, conta corrente ${num(sC)} reais no ano">`;
+  s += ticks.map(t => `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text class="tx" x="${L - 10}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end">${tk(t)}</text>`).join('');
+  if (cortar) s += `<line class="ct" x1="${L}" x2="${W - R}" y1="${T}" y2="${T}"/><text class="tx" x="${L - 10}" y="${T + 4}" text-anchor="end">${brl(Math.round(corte)).replace(',00', '')}</text>${unit >= 60 ? `<text class="cl" x="${W - R}" y="${T - 8}" text-anchor="end">Corte: 3 × a média dos meses</text>` : ''}`;
+  let qx = -1e9, qn = 0;
+  s += `<line class="z0" x1="${L}" x2="${W - R}" y1="${base.toFixed(1)}" y2="${base.toFixed(1)}"/>`;
+  for (let i = 0; i < 12; i++) s += `<text class="tx" x="${cx(i).toFixed(1)}" y="${H - 10}" text-anchor="middle">${narrow ? ABR[i][0].toUpperCase() : ABR[i][0].toUpperCase() + ABR[i].slice(1)}</text>`;
+  s += '<defs><pattern id="hfP" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><line class="hp" x1="0" y1="0" x2="0" y2="5"/></pattern><pattern id="hfN" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><line class="hn" x1="0" y1="0" x2="0" y2="5"/></pattern></defs>';
+  const bw = Math.min(unit * .34, 34), gap = Math.min(unit * .04, 4), lbl = unit >= 115;
+  idx.forEach(i => {
+    [[fx.t[i], 'bt', -1, 'Conta toda'], [fx.c[i], 'bc', 1, 'Só a Conta corrente']].forEach(([v, cl, lado, nm]) => {
+      if (Math.abs(v) < .005) return;
+      const x = cx(i) + (lado < 0 ? -gap / 2 - bw : gap / 2), alto = cortar && Math.abs(v) > corte, yv = y(alto ? corte : Math.abs(v)), top = yv, h = Math.max(1, base - yv), sn = v < 0 ? 'n' : 'p';
+      s += `<rect class="${cl} ${sn}" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2"><title>${nm} · ${MESES[i]} ${Y}: ${v < 0 ? '− ' : '+ '}${brl(Math.abs(v))}</title></rect>`;
+      if (alto) { const a = top + 9; s += `<path class="qb" d="M${(x - 1).toFixed(1)} ${(a + 4).toFixed(1)}L${(x + bw + 1).toFixed(1)} ${(a - 3).toFixed(1)}M${(x - 1).toFixed(1)} ${(a + 10).toFixed(1)}L${(x + bw + 1).toFixed(1)} ${(a + 3).toFixed(1)}"/>`; const tx = unit >= 70 ? num(v) : (v < 0 ? '−' : '+') + Math.round(Math.abs(v) / 1000) + ' mil', lw = tx.length * 6.6, mx = x + bw / 2; qn = mx - lw / 2 < qx + 4 ? qn + 1 : 0; qx = mx + lw / 2; s += `<text class="tv ${sn} tq" x="${mx.toFixed(1)}" y="${(top - 6 - 14 * (qn % 2)).toFixed(1)}" text-anchor="middle">${tx}</text>`; }
+      else if (lbl) s += `<text class="tv ${sn}" x="${(x + bw / 2).toFixed(1)}" y="${(yv - 5).toFixed(1)}" text-anchor="middle">${num(v)}</text>`;
+    });
+  });
+  host.innerHTML = s + '</svg>';
+}
 function check() {
   const box = $('hCheck'); if (!box || !getRecords) return;
   let bal = 0, found = false;
@@ -3661,7 +3737,7 @@ function check() {
 
 function renderAll() {
   if (!getRecords) return;
-  fillMonths(); kpis(getRecords()); recent(getRecords()); top(); difChart(); check();
+  fillMonths(); kpis(getRecords()); recent(getRecords()); top(); difChart(); fluxoChart(); check();
 }
 window.renderHome = g => { getRecords = g; renderAll(); };
 
@@ -3670,7 +3746,7 @@ $('hYear').addEventListener('change', e => {
   const Y = Number(e.target.value), ms = months().filter(m => Math.floor(m / 100) === Y), mm = ref % 100;
   ref = ms.find(m => m % 100 === mm) || ms[ms.length - 1]; renderAll();
 });
-if (window.ResizeObserver) new ResizeObserver(() => difChart()).observe($('hDif'));
+if (window.ResizeObserver) { new ResizeObserver(() => difChart()).observe($('hDif')); new ResizeObserver(() => fluxoChart()).observe($('hFlx')); }
 document.body.dataset.pg = 'home';
 document.querySelectorAll('#siteNav [data-page],#homePage [data-page]').forEach(b => b.addEventListener('click', () => {
   document.body.dataset.pg = b.dataset.page;
@@ -4100,7 +4176,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #stBar button{border:1px solid var(--h-ln,#d8dde3);background:transparent;color:inherit;border-radius:8px;padding:5px 11px;font:inherit;cursor:pointer}
 #stBar button:hover{background:rgba(127,127,127,.12)}
 </style>
-<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 1.6.0 - 10/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
+<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 2.1.0 - 18/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
 <script>
 document.querySelectorAll('.h-kpi').forEach(k=>{const ic=k.querySelector('.h-ico'),sv=ic&&ic.querySelector('svg');if(!sv||k.querySelector('.h-mark'))return;const c=sv.cloneNode(true);c.removeAttribute('width');c.removeAttribute('height');c.setAttribute('class','h-mark'+(ic.classList.contains('r')?' r':ic.classList.contains('n')?' n':''));c.setAttribute('stroke-width','1.2');c.setAttribute('aria-hidden','true');k.appendChild(c)});
 document.getElementById('stEx').onclick=()=>Store.exportar();
@@ -4468,7 +4544,7 @@ html.cf-lock #login{display:flex}
       </section>
       <section class="lp-feats" aria-label="O que o app faz"><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h2>Início</h2><p>O mês numa olhada: saldo, despesas, receitas, faturas dos cartões e a conferência entre o que foi pago e a conta.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><h2>Movimentações Financeiras</h2><p>Orçado × realizado por tipo, categoria e seção, com vários anos lado a lado e a fatura do cartão importada em poucos cliques.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></svg></div><h2>Conta Bancária</h2><p>Contas e subcontas com saldo. O que é marcado como pago entra sozinho na conta corrente.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg></div><h2>Meus Investimentos</h2><p>Carteira comparada ao CDI, ao IPCA e ao Ibovespa, proventos, projeções e o imposto de cada resgate.</p></article></section>
     </main>
-    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 1.6.0 - 10/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
+    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 2.1.0 - 18/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
   </div>
 </div>
 <script>
