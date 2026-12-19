@@ -4219,7 +4219,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #stBar button{border:1px solid var(--h-ln,#d8dde3);background:transparent;color:inherit;border-radius:8px;padding:5px 11px;font:inherit;cursor:pointer}
 #stBar button:hover{background:rgba(127,127,127,.12)}
 </style>
-<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 2.2.0 - 19/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
+<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 2.3.0 - 19/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
 <script>
 document.querySelectorAll('.h-kpi').forEach(k=>{const ic=k.querySelector('.h-ico'),sv=ic&&ic.querySelector('svg');if(!sv||k.querySelector('.h-mark'))return;const c=sv.cloneNode(true);c.removeAttribute('width');c.removeAttribute('height');c.setAttribute('class','h-mark'+(ic.classList.contains('r')?' r':ic.classList.contains('n')?' n':''));c.setAttribute('stroke-width','1.2');c.setAttribute('aria-hidden','true');k.appendChild(c)});
 document.getElementById('stEx').onclick=()=>Store.exportar();
@@ -4587,7 +4587,7 @@ html.cf-lock #login{display:flex}
       </section>
       <section class="lp-feats" aria-label="O que o app faz"><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h2>Início</h2><p>O mês numa olhada: saldo, despesas, receitas, faturas dos cartões e a conferência entre o que foi pago e a conta.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><h2>Movimentações Financeiras</h2><p>Orçado × realizado por tipo, categoria e seção, com vários anos lado a lado e a fatura do cartão importada em poucos cliques.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></svg></div><h2>Conta Bancária</h2><p>Contas e subcontas com saldo. O que é marcado como pago entra sozinho na conta corrente.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg></div><h2>Meus Investimentos</h2><p>Carteira comparada ao CDI, ao IPCA e ao Ibovespa, proventos, projeções e o imposto de cada resgate.</p></article></section>
     </main>
-    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 2.2.0 - 19/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
+    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 2.3.0 - 19/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
   </div>
 </div>
 <script>
@@ -4797,6 +4797,51 @@ if (CID) {
   } catch (e) {}
 }
 if ($('stOut')) $('stOut').onclick = () => CFAuth.signOut();
+})();
+</script>
+<script>
+/* Premissas: esconde os textos explicativos atrás de um botão; o texto aparece ao pousar o mouse ou tocar */
+(function () {
+  const CSS = `.prem{position:relative;display:block;margin:2px 0 10px}
+.prem-b{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--h-ln,var(--ln,#d8dde3));background:none;color:var(--h-mu,var(--mu,#6b7280));border-radius:999px;padding:4px;font:600 12px/1.4 Manrope,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:help}
+.prem-b svg{width:16px;height:16px;flex:none}
+.prem-b:hover,.prem:focus-within .prem-b,.prem.open .prem-b{color:var(--h-tx,var(--tx,#111));border-color:var(--h-mu,var(--mu,#6b7280))}
+.prem-t{display:none;position:absolute;z-index:70;left:0;top:100%;padding-top:6px;width:min(620px,calc(100vw - 32px))}
+.prem-t>*{margin:0!important;max-width:none!important;background:var(--h-sf,var(--sf,#fff));color:var(--h-tx,var(--tx,#111));border:1px solid var(--h-ln,var(--ln,#d8dde3));border-radius:10px;padding:11px 13px!important;box-shadow:0 10px 28px rgba(0,0,0,.16);font-size:13px;line-height:1.55;text-align:left}
+.prem:hover .prem-t,.prem:focus-within .prem-t,.prem.open .prem-t{display:block}`;
+  const ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>';
+  const MANTER = new Set(['uCap', 'jHint']);
+  const ajusta = w => { const t = w.querySelector('.prem-t'); t.style.left = '0px'; const r = t.getBoundingClientRect(); if (r.right > innerWidth - 8) t.style.left = Math.min(0, innerWidth - 8 - r.right) + 'px'; };
+  function embrulha(el) {
+    if (!el || el.closest('.prem') || MANTER.has(el.id) || /^Fora da média/.test((el.textContent || '').trim())) return;
+    const w = document.createElement('div'); w.className = 'prem';
+    w.innerHTML = '<button type="button" class="prem-b" aria-expanded="false" aria-label="Premissas" title="Premissas">' + ICO + '</button><div class="prem-t" role="tooltip"></div>';
+    el.parentNode.insertBefore(w, el); w.querySelector('.prem-t').appendChild(el);
+    const b = w.querySelector('.prem-b');
+    w.addEventListener('mouseenter', () => ajusta(w));
+    b.addEventListener('focus', () => ajusta(w));
+    b.addEventListener('click', e => { e.stopPropagation(); const o = !w.classList.contains('open'); (w.getRootNode().querySelectorAll ? w.getRootNode() : document).querySelectorAll('.prem.open').forEach(x => x.classList.remove('open')); w.classList.toggle('open', o); b.setAttribute('aria-expanded', o); if (o) ajusta(w); });
+  }
+  function aplica(root, sel) { root.querySelectorAll(sel).forEach(embrulha); }
+  function observa(root, sel) {
+    aplica(root, sel);
+    let pend = 0;
+    new MutationObserver(() => { if (pend) return; pend = requestAnimationFrame(() => { pend = 0; aplica(root, sel); }); }).observe(root, {childList: true, subtree: true});
+  }
+  document.addEventListener('click', () => document.querySelectorAll('.prem.open').forEach(x => x.classList.remove('open')));
+  const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+  observa(document.body, '.h-cap.h-sub, #movementPage p.nt');
+  let feito = new WeakSet();
+  const procura = () => {
+    for (const x of document.querySelectorAll('*')) {
+      const sr = x.shadowRoot; if (!sr || feito.has(sr) || !sr.getElementById('uTab')) continue;
+      feito.add(sr);
+      const s2 = document.createElement('style'); s2.textContent = CSS; sr.appendChild(s2);
+      observa(sr, 'p.cap, p.note');
+      sr.addEventListener('click', () => sr.querySelectorAll('.prem.open').forEach(y => y.classList.remove('open')));
+    }
+  };
+  procura(); let n = 0; const iv = setInterval(() => { procura(); if (++n > 40) clearInterval(iv); }, 500);
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
