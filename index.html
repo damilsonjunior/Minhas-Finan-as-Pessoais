@@ -193,7 +193,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #hDif .tv{font-size:11.5px;font-weight:600}
 #hDif .tv.g{fill:var(--h-g)}#hDif .tv.r{fill:var(--h-r)}
 #hDif .bz{fill:var(--h-mu)}
-#hFlx{width:100%}#hFlx svg{display:block;font-family:Manrope,system-ui,sans-serif}#hFlx .gl{stroke:var(--h-ln)}#hFlx .z0{stroke:var(--h-mu)}#hFlx .tx{fill:var(--h-mu);font-size:12px}
+#hFlx{width:100%}#hFlx .flx-w{display:flex;align-items:flex-start}#hFlx .flx-ax{flex:0 0 auto}#hFlx .flx-sc{flex:1 1 auto;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}#hFlx .ys{stroke:var(--h-ln);stroke-width:1.2}#hFlx .ty{fill:var(--h-tx);font-size:12px;font-weight:700}#hFlx svg{display:block;font-family:Manrope,system-ui,sans-serif}#hFlx .gl{stroke:var(--h-ln)}#hFlx .z0{stroke:var(--h-mu)}#hFlx .tx{fill:var(--h-mu);font-size:12px}
 #hFlx .bt.p{fill:var(--h-pos)}#hFlx .bt.n{fill:var(--h-r)}#hFlx .bc{stroke-width:1.3}#hFlx .bc.p{fill:url(#hfP);stroke:var(--h-pos)}#hFlx .bc.n{fill:url(#hfN);stroke:var(--h-r)}#hFlx .hp{stroke:var(--h-pos);stroke-width:2}#hFlx .hn{stroke:var(--h-r);stroke-width:2}
 #hFlx .tv{font-size:10.5px;font-weight:600}#hFlx .pv{opacity:.42}#hFlx .hit{fill:transparent;cursor:default}#hFlx .hit:hover{fill:var(--h-ln);fill-opacity:.35}.h-leg .fv i{background:var(--h-mu);opacity:.42}
 #hFlxTip{position:fixed;z-index:60;pointer-events:none;background:var(--h-sf,#fff);color:var(--h-tx);border:1px solid var(--h-ln);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.14);white-space:nowrap}#hFlxTip b{font-weight:700}#hFlxTip .p{color:var(--h-pos)}#hFlxTip .n{color:var(--h-r)}#hFlxTip small{color:var(--h-mu)}
@@ -457,10 +457,11 @@ thead tr+tr th{top:43px}
     <article class="h-kpi"><div class="h-ico n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div><div class="h-kb h-kb-w"><p class="h-kl">Faturas dos cartões</p><div class="h-cards" id="hCards"></div><p class="h-ks" id="hCardS"></p></div></article>
   </div>
   <div class="h-grid">
+    
+    <article class="h-card h-wide"><div class="h-ch"><h2>Orçado × Realizado em <span id="hDifY"></span></h2><div class="h-leg"><span><i></i>Realizado acima do orçado</span><span class="r"><i></i>Realizado abaixo do orçado</span><span class="n"><i></i>Total não alocado</span></div></div><p class="h-cap h-sub">Diferença entre o realizado e o orçado (receitas menos despesas, provisões e terceiros). A altura da barra mostra o tamanho da diferença; a cor mostra o sentido. A penúltima barra é o total do ano e a última é o total com situação “Não alocado” no realizado do ano.</p><div id="hDif"></div></article>
+    <article class="h-card h-wide"><div class="h-ch"><h2>Fluxo de caixa acumulado</h2><div class="h-leg"><span class="ft"><i></i>Conta toda (cor sólida)</span><span class="fc"><i></i>Só a Conta corrente (hachurado)</span><span class="fp"><i></i>Positivo</span><span class="fn"><i></i>Negativo</span><span class="fv"><i></i>Previsão (mais claro)</span></div></div><p class="h-cap h-sub" id="hFlxS">Saldo da Conta Bancária no fim de cada mês, somando todos os lançamentos desde o início.</p><div id="hFlx"></div></article>
     <article class="h-card"><div class="h-ch"><h2>Movimentações recentes</h2><button type="button" class="h-link" data-page="bank">Ver todas<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div><ul class="h-list h-rec" id="hRecent"></ul></article>
     <article class="h-card"><div class="h-ch"><h2>Próximos vencimentos</h2><button type="button" class="h-link" data-page="movements">Ver todas<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div><p class="h-cap h-sub" id="hTopS"></p><ul class="h-list h-rec h-due" id="hTop"></ul></article>
-    <article class="h-card h-wide"><div class="h-ch"><h2>Orçado × Realizado em <span id="hDifY"></span></h2><div class="h-leg"><span><i></i>Realizado acima do orçado</span><span class="r"><i></i>Realizado abaixo do orçado</span><span class="n"><i></i>Total não alocado</span></div></div><p class="h-cap h-sub">Diferença entre o realizado e o orçado (receitas menos despesas, provisões e terceiros). A altura da barra mostra o tamanho da diferença; a cor mostra o sentido. A penúltima barra é o total do ano e a última é o total com situação “Não alocado” no realizado do ano.</p><div id="hDif"></div></article>
-    <article class="h-card h-wide"><div class="h-ch"><h2>Fluxo de caixa acumulado em <span id="hFlxY"></span></h2><div class="h-leg"><span class="ft"><i></i>Conta toda (cor sólida)</span><span class="fc"><i></i>Só a Conta corrente (hachurado)</span><span class="fp"><i></i>Positivo</span><span class="fn"><i></i>Negativo</span><span class="fv"><i></i>Previsão (mais claro)</span></div></div><p class="h-cap h-sub" id="hFlxS">Saldo da Conta Bancária no fim de cada mês, somando todos os lançamentos desde o início.</p><div id="hFlx"></div></article>
   </div>
   <div class="h-check" id="hCheck" hidden></div>
 </section>
@@ -3655,85 +3656,93 @@ function difChart() {
 }
 
 const CC = 'CONTA CORRENTE';
-function fluxoMes(Y) {
-  const t = Array(12).fill(0), c = Array(12).fill(0), tem = Array(12).fill(false), prev = Array(12).fill(false);
-  let t0 = 0, c0 = 0, ult = '';
-  const soma = (y, mo, dt, dc) => { if (y > Y) return; if (y < Y) { t0 += dt; c0 += dc; } else if (mo >= 1 && mo <= 12) { t[mo - 1] += dt; c[mo - 1] += dc; } };
-  const recs = getRecords();
+function fluxoSerie() {
+  /* saldo no fim de cada mês, do primeiro registro da Conta Bancária até o fim do último ano com movimentações; do mês atual em diante soma a previsão */
+  const dm = new Map(), add = (k, dt, dc) => { const q = dm.get(k) || [0, 0]; q[0] += dt; q[1] += dc; dm.set(k, q); };
+  const recs = getRecords(); let ini = 0, ultR = 0;
   for (const r of recs) {
-    const d = String(r.date || ''), y = +d.slice(0, 4); if (!y) continue;
-    if (d > ult) ult = d;
-    if (r.type === 'Transferência') { const a = r.amount || 0; soma(y, +d.slice(5, 7), 0, (r.transferTo === CC ? a : 0) - (r.transferFrom === CC ? a : 0)); }
-    else if (r.signedAmount !== null && r.signedAmount !== undefined) soma(y, +d.slice(5, 7), r.signedAmount, r.account === CC ? r.signedAmount : 0);
+    const d = String(r.date || ''), y = +d.slice(0, 4), mo = +d.slice(5, 7); if (!y || !mo) continue;
+    const k = y * 100 + mo; if (!ini || k < ini) ini = k; if (k > ultR) ultR = k;
+    if (r.type === 'Transferência') { const a = r.amount || 0; add(k, 0, (r.transferTo === CC ? a : 0) - (r.transferFrom === CC ? a : 0)); }
+    else if (r.signedAmount !== null && r.signedAmount !== undefined) add(k, r.signedAmount, r.account === CC ? r.signedAmount : 0);
   }
-  /* previsão: do mês atual em diante, o que ainda não está Pago nas Movimentações, com as mesmas regras da Conta Bancária */
   const hj = new Date(), cur = hj.getFullYear() * 100 + hj.getMonth() + 1;
   const nm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const bancos = new Set(((window.CFBank && CFBank.get().reals) || []).map(x => nm(x.name)));
   const pagas = new Set(recs.filter(r => r.fatPag).map(r => r.fatPag)), semFat = new Set(['Dinheiro', 'Empréstimo', 'Contracheque']);
-  const cart = new Map();   /* fatura prevista por cartão e mês: o que está lançado no realizado */
+  const cart = new Map(); let ultM = 0;
   for (const e of D) {
-    if (e.o || e.m < cur || Math.floor(e.m / 100) > Y || e.irRes || e.irInv) continue;
+    if (e.o || e.irRes || e.irInv) continue;
+    if (e.m > ultM && (e.t === 'Receita' || e.t === 'Despesa' || e.t === 'Provisão')) ultM = e.m;
+    if (e.m < cur) continue;
     const v = +e.v || 0; if (Math.abs(v) < .005) continue;
-    const y = Math.floor(e.m / 100), mo = e.m % 100;
     if (e.f && !semFat.has(e.f)) {
       if (pagas.has(e.f + '|' + e.m)) continue;
-      const k = e.f + '|' + e.m, q = cart.get(k) || {y, mo, o: 0, r: 0};
-      q.r += e.t === 'Receita' ? -v : (e.t === 'Despesa' || e.t === 'Terceiros') ? v : 0;
-      cart.set(k, q);
+      const k = e.f + '|' + e.m; cart.set(k, {m: e.m, r: (cart.get(k) || {r: 0}).r + (e.t === 'Receita' ? -v : (e.t === 'Despesa' || e.t === 'Terceiros') ? v : 0)});
       continue;
     }
     if (/^pago$/i.test(String(e.si || '').trim())) continue;
-    if (e.t === 'Despesa' && e.f === 'Dinheiro') soma(y, mo, -v, -v);
-    else if (e.t === 'Receita') soma(y, mo, v, v);
-    else if (e.t === 'Terceiros' && e.f === 'Dinheiro' && v > 0) soma(y, mo, v, v);
-    else if (e.t === 'Provisão') { if (e.s && bancos.has(nm(e.c))) soma(y, mo, 0, -v); else soma(y, mo, -v, -v); }
+    if (e.t === 'Despesa' && e.f === 'Dinheiro') add(e.m, -v, -v);
+    else if (e.t === 'Receita') add(e.m, v, v);
+    else if (e.t === 'Terceiros' && e.f === 'Dinheiro' && v > 0) add(e.m, v, v);
+    else if (e.t === 'Provisão') { if (e.s && bancos.has(nm(e.c))) add(e.m, 0, -v); else add(e.m, -v, -v); }
   }
-  for (const q of cart.values()) { const a = q.r; if (a > 0) soma(q.y, q.mo, -a, -a); }
-  const fimReal = !ult ? -1 : +ult.slice(0, 4) < Y ? -1 : +ult.slice(0, 4) > Y ? 11 : +ult.slice(5, 7) - 1;
-  const temMov = D.some(e => !e.o && Math.floor(e.m / 100) === Y), ate = temMov ? 11 : Math.max(fimReal, hj.getFullYear() === Y ? hj.getMonth() : hj.getFullYear() > Y ? 11 : -1);
-  let at = t0, ac = c0;
-  for (let i = 0; i < 12; i++) { at += t[i]; ac += c[i]; t[i] = Math.round(at * 100) / 100; c[i] = Math.round(ac * 100) / 100; tem[i] = (!!ult || temMov) && i <= ate; prev[i] = Y * 100 + i + 1 >= cur; }
-  return {t, c, tem, prev};
+  for (const q of cart.values()) if (q.r > 0) add(q.m, -q.r, -q.r);
+  if (!ini) return [];
+  const fim = Math.max(ultR, cur, ultM ? Math.floor(ultM / 100) * 100 + 12 : 0), out = [];
+  let at = 0, ac = 0;
+  for (let k = ini; k <= fim; k = k % 100 === 12 ? k + 89 : k + 1) { const q = dm.get(k) || [0, 0]; at += q[0]; ac += q[1]; out.push({k, t: Math.round(at * 100) / 100, c: Math.round(ac * 100) / 100, prev: k >= cur}); }
+  return out;
 }
 function fluxoChart() {
   const host = $('hFlx'); if (!host || !getRecords) return;
-  const Y = Math.floor(ref / 100); $('hFlxY').textContent = Y;
-  const fx = fluxoMes(Y), idx = fx.tem.map((b, i) => b ? i : -1).filter(i => i >= 0);
-  const uI = idx[idx.length - 1], sT = idx.length ? fx.t[uI] : 0, sC = idx.length ? fx.c[uI] : 0, sg = v => ((v < 0 ? '− ' : '+ ') + brl(Math.abs(v))).replace(/\s/g, '\u00a0');
-  $('hFlxS').textContent = 'Saldo da Conta Bancária no fim de cada mês, somando todos os lançamentos desde o início (pela data do lançamento). Do mês atual em diante (barras mais claras) é previsão: o saldo de hoje mais o que está nas Movimentações e ainda não foi pago — despesas em Dinheiro, receitas, provisões, terceiros e as faturas de cartão ainda não pagas (só o realizado; o orçado não entra). Passe o mouse num mês para ver os valores. A altura da barra mostra o tamanho do saldo; a cor mostra se está positivo ou negativo. O topo do gráfico é 3 vezes a média dos meses: barra maior que isso vai até o topo, com corte, e mostra o valor escrito. ' + (idx.length ? 'Em ' + MESES[uI].toLowerCase() + (fx.prev[uI] ? ' (previsão)' : '') + ': conta ' + sg(sT) + ' · conta corrente ' + sg(sC) + '. ' : '') + 'A conta toda soma todas as subcontas; a conta corrente conta as transferências para as outras subcontas como saída e as que voltam como entrada.';
-  if (!idx.length) { host.innerHTML = '<p class="h-empty">Sem lançamentos na Conta Bancária em ' + Y + '.</p>'; return; }
-  const W = Math.max(280, host.clientWidth || 600), H = 270, R = 12, B = 32;
-  const lv = idx.flatMap(i => [Math.abs(fx.t[i]), Math.abs(fx.c[i])]).filter(v => v >= .005), media = lv.length ? lv.reduce((q, v) => q + v, 0) / lv.length : 0, corte = media * 3, cortar = lv.length > 1 && Math.max(...lv) > corte, T = cortar ? 48 : 22, hiV = Math.max(1, cortar ? corte : Math.max(0, ...lv)), loV = 0, raw = (hiV - loV) / 5, p = Math.pow(10, Math.floor(Math.log10(raw)));
-  const step = [1, 2, 2.5, 5, 10].map(f => f * p).find(s => s >= raw), topo = cortar ? corte : Math.ceil(hiV / step) * step, fundo = Math.floor(loV / step) * step;
-  const L = fundo < 0 ? 84 : 70, unit = (W - L - R) / 12, narrow = unit < 28, labels = unit >= 52;
-  const ticks = []; for (let v = fundo; v <= topo + (cortar ? -step * .35 : step / 2); v += step) ticks.push(Math.abs(v) < step / 1e6 ? 0 : v);
-  const cx = i => L + (i + .5) * unit, y = v => T + (H - T - B) * (topo - v) / (topo - fundo), base = y(0);
-  const tk = v => (v < 0 ? '−' : '') + brl(Math.abs(v)).replace(',00', ''), num = n => (n < 0 ? '−' : '+') + Math.abs(n).toLocaleString('pt-BR', {maximumFractionDigits: 0});
-  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fluxo de caixa acumulado em ${Y}: conta ${num(sT)} reais, conta corrente ${num(sC)} reais no último mês">`;
-  s += ticks.map(t => `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text class="tx" x="${L - 10}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end">${tk(t)}</text>`).join('');
-  if (cortar) s += `<line class="ct" x1="${L}" x2="${W - R}" y1="${T}" y2="${T}"/><text class="tx" x="${L - 10}" y="${T + 4}" text-anchor="end">${brl(Math.round(corte)).replace(',00', '')}</text>${unit >= 60 ? `<text class="cl" x="${W - R}" y="${T - 8}" text-anchor="end">Corte: 3 × a média dos meses</text>` : ''}`;
-  let qx = -1e9, qn = 0;
-  s += `<line class="z0" x1="${L}" x2="${W - R}" y1="${base.toFixed(1)}" y2="${base.toFixed(1)}"/>`;
-  for (let i = 0; i < 12; i++) s += `<text class="tx" x="${cx(i).toFixed(1)}" y="${H - 10}" text-anchor="middle">${narrow ? ABR[i][0].toUpperCase() : ABR[i][0].toUpperCase() + ABR[i].slice(1)}</text>`;
+  const Y = Math.floor(ref / 100), S = fluxoSerie();
+  const sg = v => ((v < 0 ? '− ' : '+ ') + brl(Math.abs(v))).replace(/\s/g, '\u00a0'), nomeM = k => MESES[k % 100 - 1][0].toUpperCase() + MESES[k % 100 - 1].slice(1) + ' ' + Math.floor(k / 100);
+  const hj = new Date(), cur = hj.getFullYear() * 100 + hj.getMonth() + 1, agora = S.find(p => p.k === cur), ultimo = S[S.length - 1];
+  $('hFlxS').textContent = 'Saldo da Conta Bancária no fim de cada mês, somando todos os lançamentos desde o início (pela data do lançamento). Role para o lado para ver outros anos; passe o mouse num mês para ver os valores. Do mês atual em diante (barras mais claras) é previsão: o saldo de hoje mais o que está nas Movimentações e ainda não foi pago — despesas em Dinheiro, receitas, provisões, terceiros e as faturas de cartão ainda não pagas (só o realizado; o orçado não entra). A altura da barra mostra o tamanho do saldo; a cor mostra se está positivo ou negativo. O topo do gráfico é 3 vezes a média dos meses: barra maior que isso vai até o topo, com corte, e mostra o valor escrito. ' + (agora ? 'Fim de ' + nomeM(cur).toLowerCase() + ' (previsão): conta ' + sg(agora.t) + ' · conta corrente ' + sg(agora.c) + '. ' : '') + (ultimo && ultimo !== agora ? 'Fim de ' + nomeM(ultimo.k).toLowerCase() + (ultimo.prev ? ' (previsão)' : '') + ': conta ' + sg(ultimo.t) + ' · conta corrente ' + sg(ultimo.c) + '. ' : '') + 'A conta toda soma todas as subcontas; a conta corrente conta as transferências para as outras subcontas como saída e as que voltam como entrada.';
+  if (!S.length) { host.innerHTML = '<p class="h-empty">Sem lançamentos na Conta Bancária.</p>'; return; }
+  const sc0 = host.querySelector('.flx-sc'), antes = sc0 ? {x: sc0.scrollLeft, y: +host.dataset.ano} : null;
+  const Wv = Math.max(280, host.clientWidth || 600), H = 270, B = 34, unit = Math.max(18, (Wv - 70) / 14), n = S.length, W = Math.round(n * unit + 30);
+  const lv = S.flatMap(p => [Math.abs(p.t), Math.abs(p.c)]).filter(v => v >= .005), media = lv.length ? lv.reduce((q, v) => q + v, 0) / lv.length : 0, corte = media * 3, cortar = lv.length > 1 && Math.max(...lv) > corte, T = cortar ? 48 : 22, hiV = Math.max(1, cortar ? corte : Math.max(0, ...lv)), raw = hiV / 5, pw = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(f => f * pw).find(s => s >= raw), topo = cortar ? corte : Math.ceil(hiV / step) * step;
+  const L = 70, ticks = []; for (let v = 0; v <= topo + (cortar ? -step * .35 : step / 2); v += step) ticks.push(v);
+  const cx = i => 4 + (i + .5) * unit, y = v => T + (H - T - B) * (topo - v) / topo, base = y(0);
+  const tk = v => brl(v).replace(',00', ''), num = v => (v < 0 ? '−' : '+') + Math.abs(v).toLocaleString('pt-BR', {maximumFractionDigits: 0});
+  let ax = `<svg width="${L}" height="${H}" viewBox="0 0 ${L} ${H}" aria-hidden="true">` + ticks.map(t => `<text class="tx" x="${L - 8}" y="${(y(t) + 4).toFixed(1)}" text-anchor="end">${tk(t)}</text>`).join('') + (cortar ? `<text class="tx" x="${L - 8}" y="${T + 4}" text-anchor="end">${brl(Math.round(corte)).replace(',00', '')}</text>` : '') + `<text class="ty flx-yr" x="${L - 8}" y="${H - 3}" text-anchor="end"></text></svg>`;
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo acumulado da Conta Bancária por mês, de ${nomeM(S[0].k)} a ${nomeM(ultimo.k)}">`;
   s += '<defs><pattern id="hfP" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><line class="hp" x1="0" y1="0" x2="0" y2="5"/></pattern><pattern id="hfN" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><line class="hn" x1="0" y1="0" x2="0" y2="5"/></pattern></defs>';
-  const bw = Math.min(unit * .34, 34), gap = Math.min(unit * .04, 4), lbl = unit >= 115;
-  idx.forEach(i => {
-    [[fx.t[i], 'bt', -1, 'Conta toda'], [fx.c[i], 'bc', 1, 'Só a Conta corrente']].forEach(([v, cl, lado, nm]) => {
+  s += ticks.map(t => `<line class="gl" x1="0" x2="${W}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/>`).join('');
+  if (cortar) s += `<line class="ct" x1="0" x2="${W}" y1="${T}" y2="${T}"/>`;
+  s += `<line class="z0" x1="0" x2="${W}" y1="${base.toFixed(1)}" y2="${base.toFixed(1)}"/>`;
+  S.forEach((p, i) => {
+    const mo = p.k % 100, jan = mo === 1 || i === 0;
+    if (jan && i > 0) s += `<line class="ys" x1="${(cx(i) - unit / 2).toFixed(1)}" x2="${(cx(i) - unit / 2).toFixed(1)}" y1="${T - 10}" y2="${H - 4}"/>`;
+    s += `<text class="tx" x="${cx(i).toFixed(1)}" y="${H - 18}" text-anchor="middle">${unit < 50 ? ABR[mo - 1][0].toUpperCase() : ABR[mo - 1][0].toUpperCase() + ABR[mo - 1].slice(1)}</text>`;
+    if (jan) s += `<text class="ty" x="${(cx(i) - unit / 2 + 4).toFixed(1)}" y="${H - 3}">${Math.floor(p.k / 100)}</text>`;
+  });
+  if (cortar) s += `<text class="cl" x="6" y="${T - 8}">Corte: 3 × a média dos meses${unit < 40 ? ' (valores acima em mil, da conta toda)' : ''}</text>`;
+  const bw = Math.min(unit * .34, 18), gap = 3, estreito = unit < 40; let qx = -1e9, qn = 0;
+  S.forEach((p, i) => {
+    [[p.t, 'bt', -1], [p.c, 'bc', 1]].forEach(([v, cl, lado]) => {
       if (Math.abs(v) < .005) return;
-      const x = cx(i) + (lado < 0 ? -gap / 2 - bw : gap / 2), alto = cortar && Math.abs(v) > corte, yv = y(alto ? corte : Math.abs(v)), top = yv, h = Math.max(1, base - yv), sn = v < 0 ? 'n' : 'p';
-      s += `<rect class="${cl} ${sn}${fx.prev[i] ? ' pv' : ''}" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2"><title>${nm} · ${MESES[i]} ${Y}: ${v < 0 ? '− ' : '+ '}${brl(Math.abs(v))}</title></rect>`;
-      if (alto) { const a = top + 9; s += `<path class="qb" d="M${(x - 1).toFixed(1)} ${(a + 4).toFixed(1)}L${(x + bw + 1).toFixed(1)} ${(a - 3).toFixed(1)}M${(x - 1).toFixed(1)} ${(a + 10).toFixed(1)}L${(x + bw + 1).toFixed(1)} ${(a + 3).toFixed(1)}"/>`; const tx = unit >= 70 ? num(v) : (v < 0 ? '−' : '+') + Math.round(Math.abs(v) / 1000) + ' mil', lw = tx.length * 6.6, mx = x + bw / 2; qn = mx - lw / 2 < qx + 4 ? qn + 1 : 0; qx = mx + lw / 2; s += `<text class="tv ${sn} tq" x="${mx.toFixed(1)}" y="${(top - 6 - 14 * (qn % 2)).toFixed(1)}" text-anchor="middle">${tx}</text>`; }
-      else if (lbl) s += `<text class="tv ${sn}" x="${(x + bw / 2).toFixed(1)}" y="${(yv - 5).toFixed(1)}" text-anchor="middle">${num(v)}</text>`;
+      const x = cx(i) + (lado < 0 ? -gap / 2 - bw : gap / 2), alto = cortar && Math.abs(v) > corte, yv = y(alto ? corte : Math.abs(v)), h = Math.max(1, base - yv), sn = v < 0 ? 'n' : 'p';
+      s += `<rect class="${cl} ${sn}${p.prev ? ' pv' : ''}" x="${x.toFixed(1)}" y="${yv.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2"/>`;
+      if (alto) { const a = yv + 9; s += `<path class="qb" d="M${(x - 1).toFixed(1)} ${(a + 4).toFixed(1)}L${(x + bw + 1).toFixed(1)} ${(a - 3).toFixed(1)}M${(x - 1).toFixed(1)} ${(a + 10).toFixed(1)}L${(x + bw + 1).toFixed(1)} ${(a + 3).toFixed(1)}"/>`; if (estreito && cl === 'bc') return; const tx = (v < 0 ? '−' : '+') + (Math.abs(v) >= 1000 ? Math.round(Math.abs(v) / 1000) + (estreito ? '' : ' mil') : Math.round(Math.abs(v))), lw = tx.length * 6.6, mx = x + bw / 2; qn = mx - lw / 2 < qx + 4 ? qn + 1 : 0; qx = mx + lw / 2; s += `<text class="tv ${sn} tq" x="${mx.toFixed(1)}" y="${(yv - 6 - 14 * (qn % 2)).toFixed(1)}" text-anchor="middle">${tx}</text>`; }
     });
   });
-  idx.forEach(i => { s += `<rect class="hit" data-i="${i}" x="${(cx(i) - unit / 2).toFixed(1)}" y="${T - 4}" width="${unit.toFixed(1)}" height="${(base - T + 4).toFixed(1)}"/>`; });
-  host.innerHTML = s + '</svg>';
+  S.forEach((p, i) => { s += `<rect class="hit" data-i="${i}" x="${(cx(i) - unit / 2).toFixed(1)}" y="${T - 4}" width="${unit.toFixed(1)}" height="${(base - T + 4).toFixed(1)}"/>`; });
+  host.innerHTML = `<div class="flx-w"><div class="flx-ax">${ax}</div><div class="flx-sc">${s}</svg></div></div>`;
+  host.dataset.ano = Y;
+  const sc = host.querySelector('.flx-sc'), vis = sc.clientWidth;
+  if (antes && antes.y === Y) sc.scrollLeft = antes.x;
+  else { const iY = S.findIndex(p => Math.floor(p.k / 100) === Y), iC = S.findIndex(p => p.k === cur); const alvo = (Math.floor(cur / 100) === Y && iC >= 0) ? cx(iC) - vis / 2 : iY >= 0 ? cx(iY) - unit / 2 - 4 : W; sc.scrollLeft = Math.max(0, alvo); }
   let tip = document.getElementById('hFlxTip'); if (!tip) { tip = document.createElement('div'); tip.id = 'hFlxTip'; tip.hidden = true; document.body.appendChild(tip); }
   const vv = v => `<b class="${v < 0 ? 'n' : 'p'}">${v < 0 ? '− ' : ''}${brl(Math.abs(v))}</b>`;
-  const mostra = (ev, i) => { tip.innerHTML = `<b>${MESES[i][0].toUpperCase() + MESES[i].slice(1)} ${Y}</b>${fx.prev[i] ? ' <small>· previsão</small>' : ''}<br>Conta toda: ${vv(fx.t[i])}<br>Conta corrente: ${vv(fx.c[i])}`; tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY - h - 10; if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y < 8) y = ev.clientY + 16; tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
+  const mostra = (ev, i) => { const p = S[i]; tip.innerHTML = `<b>${nomeM(p.k)}</b>${p.prev ? ' <small>· previsão</small>' : ''}<br>Conta toda: ${vv(p.t)}<br>Conta corrente: ${vv(p.c)}`; tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, yy = ev.clientY - h - 10; if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (yy < 8) yy = ev.clientY + 16; tip.style.left = x + 'px'; tip.style.top = yy + 'px'; };
   host.querySelectorAll('.hit').forEach(r => { const i = +r.dataset.i; r.onmousemove = ev => mostra(ev, i); r.onmouseleave = () => { tip.hidden = true; }; r.onclick = ev => mostra(ev, i); });
-  host.querySelectorAll('rect.bt title, rect.bc title').forEach(x => x.remove());
+  const yr = host.querySelector('.flx-yr'), anoVis = () => { const i = Math.min(n - 1, Math.max(0, Math.floor((sc.scrollLeft + 6) / unit))); yr.textContent = Math.floor(S[i].k / 100); };
+  anoVis();
+  sc.addEventListener('scroll', () => { tip.hidden = true; anoVis(); }, {passive: true});
 }
 function check() {
   const box = $('hCheck'); if (!box || !getRecords) return;
@@ -4210,7 +4219,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #stBar button{border:1px solid var(--h-ln,#d8dde3);background:transparent;color:inherit;border-radius:8px;padding:5px 11px;font:inherit;cursor:pointer}
 #stBar button:hover{background:rgba(127,127,127,.12)}
 </style>
-<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 2.1.1 - 19/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
+<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 2.2.0 - 19/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
 <script>
 document.querySelectorAll('.h-kpi').forEach(k=>{const ic=k.querySelector('.h-ico'),sv=ic&&ic.querySelector('svg');if(!sv||k.querySelector('.h-mark'))return;const c=sv.cloneNode(true);c.removeAttribute('width');c.removeAttribute('height');c.setAttribute('class','h-mark'+(ic.classList.contains('r')?' r':ic.classList.contains('n')?' n':''));c.setAttribute('stroke-width','1.2');c.setAttribute('aria-hidden','true');k.appendChild(c)});
 document.getElementById('stEx').onclick=()=>Store.exportar();
@@ -4578,7 +4587,7 @@ html.cf-lock #login{display:flex}
       </section>
       <section class="lp-feats" aria-label="O que o app faz"><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h2>Início</h2><p>O mês numa olhada: saldo, despesas, receitas, faturas dos cartões e a conferência entre o que foi pago e a conta.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><h2>Movimentações Financeiras</h2><p>Orçado × realizado por tipo, categoria e seção, com vários anos lado a lado e a fatura do cartão importada em poucos cliques.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></svg></div><h2>Conta Bancária</h2><p>Contas e subcontas com saldo. O que é marcado como pago entra sozinho na conta corrente.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg></div><h2>Meus Investimentos</h2><p>Carteira comparada ao CDI, ao IPCA e ao Ibovespa, proventos, projeções e o imposto de cada resgate.</p></article></section>
     </main>
-    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 2.1.1 - 19/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
+    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 2.2.0 - 19/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
   </div>
 </div>
 <script>
