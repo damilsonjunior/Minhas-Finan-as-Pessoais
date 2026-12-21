@@ -3674,17 +3674,16 @@ function fluxoSerie() {
   for (const e of D) {
     if (e.o || e.irRes || e.irInv) continue;
     if (e.m > ultM && (e.t === 'Receita' || e.t === 'Despesa' || e.t === 'Provisão')) ultM = e.m;
-    if (e.m < cur) continue;
+    if (e.m < cur || e.t === 'Terceiros') continue;
     const v = +e.v || 0; if (Math.abs(v) < .005) continue;
     if (e.f && !semFat.has(e.f)) {
       if (pagas.has(e.f + '|' + e.m)) continue;
-      const k = e.f + '|' + e.m; cart.set(k, {m: e.m, r: (cart.get(k) || {r: 0}).r + (e.t === 'Receita' ? -v : (e.t === 'Despesa' || e.t === 'Terceiros') ? v : 0)});
+      const k = e.f + '|' + e.m; cart.set(k, {m: e.m, r: (cart.get(k) || {r: 0}).r + (e.t === 'Receita' ? -v : e.t === 'Despesa' ? v : 0)});
       continue;
     }
     if (/^pago$/i.test(String(e.si || '').trim())) continue;
     if (e.t === 'Despesa' && e.f === 'Dinheiro') add(e.m, -v, -v);
     else if (e.t === 'Receita') add(e.m, v, v);
-    else if (e.t === 'Terceiros' && e.f === 'Dinheiro' && v > 0) add(e.m, v, v);
     else if (e.t === 'Provisão') { if (e.s && bancos.has(nm(e.c))) add(e.m, 0, -v); else add(e.m, -v, -v); }
   }
   for (const q of cart.values()) if (q.r > 0) add(q.m, -q.r, -q.r);
@@ -3699,7 +3698,7 @@ function fluxoChart() {
   const Y = Math.floor(ref / 100), S = fluxoSerie();
   const sg = v => ((v < 0 ? '− ' : '+ ') + brl(Math.abs(v))).replace(/\s/g, '\u00a0'), nomeM = k => MESES[k % 100 - 1][0].toUpperCase() + MESES[k % 100 - 1].slice(1) + ' ' + Math.floor(k / 100);
   const hj = new Date(), cur = hj.getFullYear() * 100 + hj.getMonth() + 1, agora = S.find(p => p.k === cur), ultimo = S[S.length - 1];
-  $('hFlxS').textContent = 'Saldo da Conta Bancária no fim de cada mês, somando todos os lançamentos desde o início (pela data do lançamento). Role para o lado para ver outros anos; passe o mouse num mês para ver os valores. Do mês atual em diante (barras mais claras) é previsão: o saldo de hoje mais o que está nas Movimentações e ainda não foi pago — despesas em Dinheiro, receitas, provisões, terceiros e as faturas de cartão ainda não pagas (só o realizado; o orçado não entra). A altura da barra mostra o tamanho do saldo; a cor mostra se está positivo ou negativo. O topo do gráfico é 3 vezes a média dos meses: barra maior que isso vai até o topo, com corte, e mostra o valor escrito. ' + (agora ? 'Fim de ' + nomeM(cur).toLowerCase() + ' (previsão): conta ' + sg(agora.t) + ' · conta corrente ' + sg(agora.c) + '. ' : '') + (ultimo && ultimo !== agora ? 'Fim de ' + nomeM(ultimo.k).toLowerCase() + (ultimo.prev ? ' (previsão)' : '') + ': conta ' + sg(ultimo.t) + ' · conta corrente ' + sg(ultimo.c) + '. ' : '') + 'A conta toda soma todas as subcontas; a conta corrente conta as transferências para as outras subcontas como saída e as que voltam como entrada.';
+  $('hFlxS').textContent = 'Saldo da Conta Bancária no fim de cada mês, somando todos os lançamentos desde o início (pela data do lançamento). Role para o lado para ver outros anos; passe o mouse num mês para ver os valores. Do mês atual em diante (barras mais claras) é previsão: o saldo de hoje mais o que está nas Movimentações e ainda não foi pago — despesas em Dinheiro, receitas, provisões e as faturas de cartão ainda não pagas (só o realizado; o orçado não entra). Lançamentos de terceiros não entram na previsão. A altura da barra mostra o tamanho do saldo; a cor mostra se está positivo ou negativo. O topo do gráfico é 3 vezes a média dos meses: barra maior que isso vai até o topo, com corte, e mostra o valor escrito. ' + (agora ? 'Fim de ' + nomeM(cur).toLowerCase() + ' (previsão): conta ' + sg(agora.t) + ' · conta corrente ' + sg(agora.c) + '. ' : '') + (ultimo && ultimo !== agora ? 'Fim de ' + nomeM(ultimo.k).toLowerCase() + (ultimo.prev ? ' (previsão)' : '') + ': conta ' + sg(ultimo.t) + ' · conta corrente ' + sg(ultimo.c) + '. ' : '') + 'A conta toda soma todas as subcontas; a conta corrente conta as transferências para as outras subcontas como saída e as que voltam como entrada.';
   if (!S.length) { host.innerHTML = '<p class="h-empty">Sem lançamentos na Conta Bancária.</p>'; return; }
   const sc0 = host.querySelector('.flx-sc'), antes = sc0 ? {x: sc0.scrollLeft, y: +host.dataset.ano} : null;
   const Wv = Math.max(280, host.clientWidth || 600), H = 270, B = 34, unit = Math.max(18, (Wv - 70) / 14), n = S.length, W = Math.round(n * unit + 30);
@@ -4219,7 +4218,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #stBar button{border:1px solid var(--h-ln,#d8dde3);background:transparent;color:inherit;border-radius:8px;padding:5px 11px;font:inherit;cursor:pointer}
 #stBar button:hover{background:rgba(127,127,127,.12)}
 </style>
-<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 2.3.0 - 19/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
+<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 2.3.1 - 21/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
 <script>
 document.querySelectorAll('.h-kpi').forEach(k=>{const ic=k.querySelector('.h-ico'),sv=ic&&ic.querySelector('svg');if(!sv||k.querySelector('.h-mark'))return;const c=sv.cloneNode(true);c.removeAttribute('width');c.removeAttribute('height');c.setAttribute('class','h-mark'+(ic.classList.contains('r')?' r':ic.classList.contains('n')?' n':''));c.setAttribute('stroke-width','1.2');c.setAttribute('aria-hidden','true');k.appendChild(c)});
 document.getElementById('stEx').onclick=()=>Store.exportar();
@@ -4587,7 +4586,7 @@ html.cf-lock #login{display:flex}
       </section>
       <section class="lp-feats" aria-label="O que o app faz"><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h2>Início</h2><p>O mês numa olhada: saldo, despesas, receitas, faturas dos cartões e a conferência entre o que foi pago e a conta.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><h2>Movimentações Financeiras</h2><p>Orçado × realizado por tipo, categoria e seção, com vários anos lado a lado e a fatura do cartão importada em poucos cliques.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></svg></div><h2>Conta Bancária</h2><p>Contas e subcontas com saldo. O que é marcado como pago entra sozinho na conta corrente.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg></div><h2>Meus Investimentos</h2><p>Carteira comparada ao CDI, ao IPCA e ao Ibovespa, proventos, projeções e o imposto de cada resgate.</p></article></section>
     </main>
-    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 2.3.0 - 19/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
+    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 2.3.1 - 21/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
   </div>
 </div>
 <script>
