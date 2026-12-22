@@ -49,6 +49,7 @@ tr.l1 td{font-weight:500}
 tr.l3 td{color:var(--mu);font-size:13px}
 .tg{display:inline-block;width:22px;border:0;background:none;color:var(--mu);padding:0;text-align:left}
 .ng{color:var(--ng)}.ps{color:var(--ps)}
+tr.l3 td.ng{color:var(--ng)}tr.l3 td.ps{color:var(--ps)}   /* v2.4.1: subseção também verde/vermelha na visão Diferença */
 .dr{position:fixed;top:0;right:0;bottom:0;width:min(470px,100%);background:var(--sf);border-left:1px solid var(--ln);box-shadow:-12px 0 32px rgba(0,0,0,.08);padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto;z-index:20}
 .dr[hidden]{display:none}
 .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
@@ -4245,7 +4246,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #stBar button{border:1px solid var(--h-ln,#d8dde3);background:transparent;color:inherit;border-radius:8px;padding:5px 11px;font:inherit;cursor:pointer}
 #stBar button:hover{background:rgba(127,127,127,.12)}
 </style>
-<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 2.4.0 - 22/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
+<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 2.4.1 - 22/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
 <script>
 document.querySelectorAll('.h-kpi').forEach(k=>{const ic=k.querySelector('.h-ico'),sv=ic&&ic.querySelector('svg');if(!sv||k.querySelector('.h-mark'))return;const c=sv.cloneNode(true);c.removeAttribute('width');c.removeAttribute('height');c.setAttribute('class','h-mark'+(ic.classList.contains('r')?' r':ic.classList.contains('n')?' n':''));c.setAttribute('stroke-width','1.2');c.setAttribute('aria-hidden','true');k.appendChild(c)});
 document.getElementById('stEx').onclick=()=>Store.exportar();
@@ -4613,7 +4614,7 @@ html.cf-lock #login{display:flex}
       </section>
       <section class="lp-feats" aria-label="O que o app faz"><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h2>Início</h2><p>O mês numa olhada: saldo, despesas, receitas, faturas dos cartões e a conferência entre o que foi pago e a conta.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><h2>Movimentações Financeiras</h2><p>Orçado × realizado por tipo, categoria e seção, com vários anos lado a lado e a fatura do cartão importada em poucos cliques.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></svg></div><h2>Conta Bancária</h2><p>Contas e subcontas com saldo. O que é marcado como pago entra sozinho na conta corrente.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg></div><h2>Meus Investimentos</h2><p>Carteira comparada ao CDI, ao IPCA e ao Ibovespa, proventos, projeções e o imposto de cada resgate.</p></article></section>
     </main>
-    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 2.4.0 - 22/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
+    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 2.4.1 - 22/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
   </div>
 </div>
 <script>
