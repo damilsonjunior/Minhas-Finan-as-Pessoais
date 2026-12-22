@@ -3077,7 +3077,20 @@ $('bNa').onclick=()=>{
  toast('Mostrando só “Não alocado”. Clique no valor de uma linha e use Puxar para o mês.');
 };
 /* ===== Cadastrar fatura ===== */
-const FT={card:'Nubank',m:0,step:1,total:0,name:'',raw:[],isCsv:false,inv:false,ofxTotal:null,net:0,pay:0,lines:[],ign:[]};
+const FT={card:'Nubank',m:0,step:1,total:0,total0:0,name:'',raw:[],isCsv:false,inv:false,ofxTotal:null,net:0,pay:0,lines:[],ign:[],dup:[],add:false};
+/* v2.4.0 · Só acrescentar: cada compra importada guarda uma marca (fk = data|descrição|valor|ordem) no lançamento criado.
+ Com a opção marcada, nada é apagado e as compras cuja marca já está no cartão ficam de fora (FT.dup). */
+const ftKN=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+try{FT.add=localStorage.getItem('mfp-ft-add')==='1'}catch(e){}
+function ftJaFk(){const S=new Set();D.forEach(e=>{if(e.f===FT.card&&Array.isArray(e.fk))e.fk.forEach(k=>S.add(k))});return S}
+function ftNoMes(){return D.filter(e=>!e.o&&e.m===FT.m&&e.f===FT.card)}
+function ftPrep(){
+ if(FT.dup&&FT.dup.length){FT.lines=FT.lines.concat(FT.dup);FT.dup=[];FT.lines.sort((a,b)=>a.key.localeCompare(b.key)||a.date.localeCompare(b.date))}
+ FT.dup=[];
+ if(FT.add){const J=ftJaFk(),fica=[];FT.lines.forEach(l=>(l.fk&&J.has(l.fk)?FT.dup:fica).push(l));FT.lines=fica;
+  FT.total=ftr(ctTot(ftNoMes())+ftSum(FT.lines))}
+ else FT.total=FT.total0;
+}
 const ftR2=n=>{const s=Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});return n<0?'('+s+')':s};
 const ftRS=n=>'R$ '+ftR2(n);
 const ftr=x=>Math.round(x*100)/100;
@@ -3113,7 +3126,11 @@ function ftCsvLines(txt){
  const h=rows[0].map(x=>x.trim().toLowerCase()),ix=re=>h.findIndex(x=>re.test(x));
  const id=ix(/^(date|data)/),it=ix(/(title|descri|lan[cç]amento|hist[oó]rico|estabelec|nome)/),ia=ix(/(amount|valor)/);
  if(id<0||it<0||ia<0)throw new Error('Não reconheci as colunas do CSV: preciso de data, descrição e valor.');
- return rows.slice(1).map(r=>({date:ftDate(r[id]),title:(r[it]||'').trim(),amount:ftNum(r[ia])})).filter(x=>x.date&&x.title&&x.amount!==null);
+ const ityp=ix(/^tipo$/),ic=ix(/^categoria$/),isc=ix(/^se[cç][aã]o$/),iu=ix(/^subse[cç][aã]o$/),ina=ix(/^n[aã]o.?alocado$/);
+ const g=(r,i)=>i<0?'':String(r[i]||'').trim();
+ return rows.slice(1).map(r=>{const o={date:ftDate(r[id]),title:(r[it]||'').trim(),amount:ftNum(r[ia])};
+  if(ic>=0&&g(r,ic)){const t=tpCanon(g(r,ityp))||'Despesa';o.cls={t,c:g(r,ic),s:g(r,isc),u:g(r,iu),n:t==='Despesa'&&/^(s|sim|x|1|true|verdadeiro)$/i.test(g(r,ina))}}
+  return o}).filter(x=>x.date&&x.title&&x.amount!==null);
 }
 function ftOfx(text){
  const g=(b,k)=>{const x=b.match(new RegExp('<'+k+'>([^<\\r\\n]*)','i'));return x?x[1].trim():''};
@@ -3133,23 +3150,25 @@ async function ftRead(file){
 }
 function ftBuild(){
  const sg=FT.isCsv&&FT.inv?-1:1,R=ftRules();
- FT.lines=[];FT.ign=[];FT.pay=0;let net=0;
+ FT.lines=[];FT.ign=[];FT.dup=[];FT.pay=0;let net=0;const occ={};
  FT.raw.forEach(r=>{
   const a=ftr(r.amount*sg),o={date:r.date,title:r.title,amount:a,key:ftNorm(r.title),inst:ftInst(r.title)};
   if(/^(pagamento|pgto\.?|pag\.)(\s|$)/i.test(r.title.trim())){FT.pay+=a;return}
   net+=a;
-  if(o.inst&&o.inst.k>1)FT.ign.push(o);else{o.cls=R[o.key]||null;FT.lines.push(o)}
+  {const b=r.date+'|'+ftKN(r.title)+'|'+a.toFixed(2);occ[b]=(occ[b]||0)+1;o.fk=b+'|'+occ[b]}
+  if(o.inst&&o.inst.k>1)FT.ign.push(o);else{if(r.cls){o.cls={...r.cls};o.man=1}else o.cls=R[o.key]||null;FT.lines.push(o)}
  });
  FT.net=ftr(net);FT.pay=ftr(FT.pay);
- FT.total=(!FT.isCsv&&FT.ofxTotal!=null)?FT.ofxTotal:FT.net;
+ FT.total=FT.total0=(!FT.isCsv&&FT.ofxTotal!=null)?FT.ofxTotal:FT.net;
  FT.lines.sort((a,b)=>a.key.localeCompare(b.key)||a.date.localeCompare(b.date));
 }
 const ftSum=a=>ftr(a.reduce((s,x)=>s+x.amount,0));
+(()=>{const s=document.createElement('style');s.textContent='.ft-addl{align-items:flex-start!important;margin-top:4px!important}.ft-addl span{line-height:1.4}.ft-addp{margin:-4px 0 12px 26px;font-size:13px;color:var(--h-mu,#5c6672)}.ft-modo{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--h-gs,#e3e8ef);font-size:14px}';document.head.appendChild(s)})();
 (()=>{const s=document.createElement('style');s.textContent='.ft-nada{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--h-n,#e7eaee);font-size:14px;line-height:1.45}';document.head.appendChild(s)})();
 function ftErr(t){const e=$('ftErr');if(e)e.textContent=t;return false}
 function ftFoot(h){$('fatF').hidden=false;$('fatF').innerHTML=h}
 function ftOpen(){
- FT.ct=0;FT.raw=[];FT.name='';FT.lines=[];FT.ign=[];FT.m=0;FT.inv=false;
+ FT.ct=0;FT.raw=[];FT.name='';FT.lines=[];FT.ign=[];FT.dup=[];FT.m=0;FT.inv=false;
  $('fat').hidden=false;ftS1();
 }
 function ftClose(){$('fat').hidden=true}
@@ -3169,6 +3188,8 @@ function ftS1(){
  <label>Mês da fatura<select id="ftMo"></select></label><label>Ano<select id="ftYr"></select></label>
  <label class="ft-fl">Arquivo da fatura<input type="file" id="ftFile" accept=".ofx,.csv,.txt,.pdf,text/csv,application/pdf"></label></div>
  <label class="ck" id="ftInvL" hidden><input type="checkbox" id="ftInv"> Neste CSV os valores negativos são compras (inverter os sinais)</label>
+ <label class="ck ft-addl"><input type="checkbox" id="ftAdd"${FT.add?' checked':''}> <span><b>Só acrescentar as compras novas</b> (não apaga nada do que já está lançado neste cartão e mês)</span></label>
+ <p class="ft-p ft-addp" id="ftAddP"${FT.add?'':' hidden'}>Para lançar o cartão aos poucos, durante o mês. Pode enviar a fatura parcial inteira: as compras que já entraram por uma importação anterior ficam de fora sozinhas, porque o app guarda a data, a descrição e o valor de cada compra importada. Compras lançadas à mão ou antes da versão 2.4.0 não têm essa marca, então tire-as do arquivo. Quando a fatura fechar, você pode importar a fatura completa sem esta opção para refazer o mês.</p>
  <div id="ftInfo"></div>`;
  $('ftCard').value=FT.card;ftFillM();
  ftFoot(`<span class="err" id="ftErr"></span><button type="button" class="btn" data-a="close">Cancelar</button><button type="button" class="btn pri" data-a="to2" id="ftNext"${FT.raw.length?'':' disabled'}>Continuar</button>`);
@@ -3178,9 +3199,11 @@ function ftS1(){
 function ftInfo(){
  const box=$('ftInfo');if(!box)return;
  $('ftInvL').hidden=!FT.isCsv||!FT.raw.length;$('ftInv').checked=FT.inv;
+ if($('ftAddP'))$('ftAddP').hidden=!FT.add;
  if(!FT.raw.length){box.innerHTML='';return}
- const ps=ftSum(FT.lines),is=ftSum(FT.ign);
- box.innerHTML=`<div class="ft-sum"><span>Arquivo: <b>${esc(FT.name)}</b> · ${FT.raw.length} lançamentos lidos</span><span>Total da fatura: <b>${ftRS(FT.total)}</b></span><span>A classificar: <b>${FT.lines.length}</b> (${ftRS(ps)})</span><span>Parcelas já cadastradas, ignoradas: <b>${FT.ign.length}</b> (${ftRS(is)})</span>${FT.pay?`<span>Pagamento anterior, ignorado: <b>${ftRS(Math.abs(FT.pay))}</b></span>`:''}</div>`+(!FT.lines.length&&FT.ign.length?`<p class="ft-nada">Nada novo para cadastrar: todos os lançamentos desta fatura são parcelas a partir da 2ª, que já foram cadastradas quando a 1ª parcela entrou. Confira em Movimentações, na forma ${esc(FT.card||'do cartão')}.</p>`:'');
+ ftPrep();
+ const ps=ftSum(FT.lines),is=ftSum(FT.ign),nm=ftNoMes();
+ box.innerHTML=`<div class="ft-sum"><span>Arquivo: <b>${esc(FT.name)}</b> · ${FT.raw.length} lançamentos lidos</span>${FT.add?`<span>Já no ${esc(FT.card)} em ${ftML(FT.m)}: <b>${ftRS(ctTot(nm))}</b> em ${nm.length} linhas (nada será apagado)</span>`:`<span>Total da fatura: <b>${ftRS(FT.total)}</b></span>`}<span>A classificar: <b>${FT.lines.length}</b> (${ftRS(ps)})</span>${FT.add?`<span>Já importadas antes, ignoradas: <b>${FT.dup.length}</b> (${ftRS(ftSum(FT.dup))})</span>`:''}<span>Parcelas já cadastradas, ignoradas: <b>${FT.ign.length}</b> (${ftRS(is)})</span>${FT.pay?`<span>Pagamento anterior, ignorado: <b>${ftRS(Math.abs(FT.pay))}</b></span>`:''}</div>`+(!FT.lines.length&&FT.add&&FT.dup.length?`<p class="ft-nada">Nada novo para cadastrar: todas as compras deste arquivo já entraram numa importação anterior do ${esc(FT.card)}.</p>`:!FT.lines.length&&FT.ign.length?`<p class="ft-nada">Nada novo para cadastrar: todos os lançamentos desta fatura são parcelas a partir da 2ª, que já foram cadastradas quando a 1ª parcela entrou. Confira em Movimentações, na forma ${esc(FT.card||'do cartão')}.</p>`:'');
  ftFillM();$('ftCard').value=FT.card;
  const n=$('ftNext');if(n)n.disabled=!FT.lines.length;
 }
@@ -3264,10 +3287,12 @@ function ftS2(){
  const rows=FT.lines.map((l,i)=>{const c=l.cls||{t:'Despesa',c:'',s:'',u:''};
   return `<tr data-i="${i}" data-k="${esc(l.key)}"${l.man?' data-man="1"':''}${l.part?' data-part="1" class="ft-pt"':''}><td class="ft-dt">${l.date.slice(8)}/${l.date.slice(5,7)}</td><td class="ft-ds" title="${esc(l.title)}">${esc(l.title)}${l.inst?`<span class="bg">${l.inst.k}/${l.inst.n}</span>`:''}${l.part?`<span class="bg">parte ${l.part.j}/${l.part.n}</span>`:''}</td><td class="ft-vl">${l.part?`<input class="ft-v" value="${l.amount.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}" inputmode="decimal" aria-label="Valor desta parte">`:ftR2(l.amount)}</td><td><input class="ft-t" id="ftt${i}" value="${esc(c.t)}" autocomplete="off"></td><td><input class="ft-c" id="ftc${i}" value="${esc(c.c)}" autocomplete="off"></td><td><input class="ft-s" id="fts${i}" value="${esc(c.s)}" autocomplete="off"></td><td><input class="ft-u" id="ftu${i}" value="${esc(c.u)}" autocomplete="off"></td><td class="ft-na"><input type="checkbox" class="ft-n" aria-label="Puxar do não alocado"${c.n?' checked':''}></td><td class="ft-dv">${l.part?(l.part.j===1?`<button type="button" class="mini" data-a="juntar" data-s="${l.part.s}" title="Juntar as partes de novo numa compra só">Juntar</button>`:''):`<button type="button" class="mini" data-a="dividir" data-i="${i}" title="Dividir esta compra com outras pessoas">Dividir</button>`}</td></tr>`}).join('');
  const ign=FT.ign.map(l=>`<tr><td>${l.date.slice(8)}/${l.date.slice(5,7)}</td><td>${esc(l.title)}${l.inst?`<span class="bg">parcela ${l.inst.k}/${l.inst.n}</span>`:''}</td><td class="ft-vl">${ftR2(l.amount)}</td></tr>`).join('');
- $('fatB').innerHTML=`<div class="ft-sum"><span>A classificar: <b>${FT.lines.length}</b> linhas (${ftRS(ftSum(FT.lines))})</span><span>Parcelas já cadastradas, ignoradas: <b>${FT.ign.length}</b> (${ftRS(ftSum(FT.ign))})</span>${FT.pay?`<span>Pagamento anterior, ignorado: <b>${ftRS(Math.abs(FT.pay))}</b></span>`:''}</div>
- <div class="ft-g"><label>Total da fatura (R$)<input id="ftTot" value="${FT.total.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}" inputmode="decimal"></label><span class="ft-miss" id="ftMiss"></span></div>
+ const dupT=(FT.dup||[]).map(l=>`<tr><td>${l.date.slice(8)}/${l.date.slice(5,7)}</td><td>${esc(l.title)}</td><td class="ft-vl">${ftR2(l.amount)}</td></tr>`).join('');
+ $('fatB').innerHTML=`${FT.add?`<p class="ft-modo">Só acrescentar: as compras abaixo entram no ${esc(FT.card)} de ${ftML(FT.m)} e nada do que já está lançado será apagado.</p>`:''}<div class="ft-sum"><span>A classificar: <b>${FT.lines.length}</b> linhas (${ftRS(ftSum(FT.lines))})</span>${FT.add?`<span>Já importadas antes, ignoradas: <b>${FT.dup.length}</b> (${ftRS(ftSum(FT.dup))})</span>`:''}<span>Parcelas já cadastradas, ignoradas: <b>${FT.ign.length}</b> (${ftRS(ftSum(FT.ign))})</span>${FT.pay?`<span>Pagamento anterior, ignorado: <b>${ftRS(Math.abs(FT.pay))}</b></span>`:''}</div>
+ <div class="ft-g"><label>${FT.add?'Total do cartão no mês depois desta importação (R$)':'Total da fatura (R$)'}<input id="ftTot" value="${FT.total.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}" inputmode="decimal"></label><span class="ft-miss" id="ftMiss"></span></div>
  <p class="ft-p">Classifique cada compra. Ao preencher uma linha, as linhas seguintes com a mesma descrição recebem a mesma classificação (até a próxima que você mesmo preencheu); as anteriores não mudam. Para terminar outra hora, use “Salvar” e depois “Sair”. Compras da mesma classificação serão somadas numa linha só. Marque “Não alocado” nas despesas que já estavam previstas como não alocado na mesma categoria e seção: o valor será descontado de lá. As linhas novas ficam sem situação. Em Terceiros, a categoria é a pessoa que vai pagar; além da linha no cartão, é criada a linha em Dinheiro. Para dividir uma compra com outras pessoas, use “Dividir”: cada parte vira uma linha com classificação própria; as partes dos outros já vêm como Terceiros (escreva a pessoa na categoria).</p>
  <table class="ft-tbl" id="ftT"><thead><tr><th>Data</th><th>Descrição</th><th>Valor</th><th>Tipo</th><th>Categoria</th><th>Seção</th><th>Subseção</th><th title="Puxar esta compra do valor não alocado da mesma categoria e seção">Não alocado</th><th title="Dividir uma compra em partes, cada uma com sua classificação">Ação</th></tr></thead><tbody>${rows}</tbody></table>
+ ${FT.add&&FT.dup.length?`<details class="ft-det"><summary>Ver as ${FT.dup.length} compras já importadas antes</summary><table class="ft-tbl ft-sm"><tbody>${dupT}</tbody></table></details>`:''}
  ${FT.ign.length?`<details class="ft-det"><summary>Ver as ${FT.ign.length} parcelas ignoradas</summary><table class="ft-tbl ft-sm"><tbody>${ign}</tbody></table></details>`:''}`;
  FT.lines.forEach((l,i)=>{
   const v=id=>$(id).value.trim();
@@ -3323,9 +3348,9 @@ function ftPlan(){
  const inst=e=>gm.get(e.g).size>1,cv=e=>e.t==='Receita'?-e.v:e.v;
  const cur=D.filter(e=>!e.o&&e.m===M&&e.f===card);
  const tg=new Set(D.filter(e=>e.fat===card+'|'+M).map(e=>e.g)),gone=e=>tg.has(e.g)||(!inst(e)&&!e.org);
- const del=cur.filter(gone),keep=cur.filter(e=>!gone(e));
+ const del=FT.add?[]:cur.filter(gone),keep=FT.add?cur:cur.filter(e=>!gone(e));
  const dg=new Set(del.filter(e=>e.t==='Terceiros').map(e=>e.g)),delCash=D.filter(x=>!x.o&&x.m===M&&x.f==='Dinheiro'&&dg.has(x.g));
- const dsx=new Set(del.concat(delCash).map(e=>e.id)),delFut=D.filter(x=>tg.has(x.g)&&!dsx.has(x.id)&&x.m!==M);
+ const dsx=new Set(del.concat(delCash).map(e=>e.id)),delFut=FT.add?[]:D.filter(x=>tg.has(x.g)&&!dsx.has(x.id)&&x.m!==M);
  const L=k=>uniq(D.map(x=>x[k])),warn=[],novos=new Set();
  const nm=(k,v)=>{
   if(!v)return '';const r=fix(v,L(k));
@@ -3336,7 +3361,7 @@ function ftPlan(){
  const agg=new Map();
  for(const l of FT.lines){
   const x=l.cls,n=l.inst?l.inst.n:1,c=nm('c',x.c),s=nm('s',x.s),u=nm('u',x.u),na=!!x.n&&x.t==='Despesa',key=[x.t,c,s,u,n,na?1:0].join('|');
-  const e=agg.get(key)||{t:x.t,c,s,u,n,na,sum:0,cnt:0};e.sum=ftr(e.sum+l.amount);e.cnt++;agg.set(key,e);
+  const e=agg.get(key)||{t:x.t,c,s,u,n,na,sum:0,cnt:0,fk:[]};e.sum=ftr(e.sum+l.amount);e.cnt++;if(l.fk&&!e.fk.includes(l.fk))e.fk.push(l.fk);agg.set(key,e);
  }
 const list=[...agg.values()];
  const gone2=new Set(del.concat(delCash,delFut).map(e=>e.id)),pool=new Map();
@@ -3358,14 +3383,14 @@ function ftS3(){
  const trK=e=>tr(e).replace(/<td class="ft-vl">/,`<td class="ft-vl">`).replace(`<td>${esc(e.u||'')}</td>`,`<td>${esc(e.u||'')}${kn(e)}</td>`);
  const dif=P.diff,okd=Math.abs(dif)<.005,L=k=>uniq(D.map(x=>x[k]));
  const pagos=P.delCash.filter(x=>/^pago$/i.test((x.si||'').trim())).length;
- $('fatB').innerHTML=`<p class="ft-p">Confira antes de cadastrar. Ao confirmar, as linhas do ${esc(FT.card)} em ${ftML(FT.m)} serão trocadas pelas novas, exceto as parcelas já cadastradas. As linhas novas ficam sem situação. Dá para desfazer logo depois.</p>
+ $('fatB').innerHTML=`<p class="ft-p">${FT.add?`Confira antes de cadastrar. Só acrescentar: as linhas novas entram no ${esc(FT.card)} em ${ftML(FT.m)} e as ${P.keep.length} linhas que já estão lá continuam como estão. As linhas novas ficam sem situação. Dá para desfazer logo depois.`:`Confira antes de cadastrar. Ao confirmar, as linhas do ${esc(FT.card)} em ${ftML(FT.m)} serão trocadas pelas novas, exceto as parcelas já cadastradas. As linhas novas ficam sem situação. Dá para desfazer logo depois.`}</p>
  <div class="ft-cards">
-  <div><span>Total da fatura</span><b>${ftRS(FT.total)}</b></div>
-  <div><span>Parcelas mantidas (${P.keep.length})</span><b>${ftRS(P.keepSum)}</b></div>
+  <div><span>${FT.add?'Total do cartão no mês':'Total da fatura'}</span><b>${ftRS(FT.total)}</b></div>
+  <div><span>${FT.add?'Já lançado':'Parcelas mantidas'} (${P.keep.length})</span><b>${ftRS(P.keepSum)}</b></div>
   <div><span>Linhas novas (${P.agg.length})</span><b>${ftRS(P.newSum)}</b></div>
   <div class="${okd?'ok':'bad'}"><span>Diferença</span><b>${okd?'R$ 0,00':ftRS(dif)}</b></div>
  </div>
- ${okd?'':`<div class="ft-adj"><p class="ft-p"><b>Sobrou uma diferença de ${ftRS(dif)}</b> entre a fatura e o que será lançado (parcelas mantidas + linhas novas). Indique onde lançá-la${dif<0?' (como o valor é negativo, entra como estorno)':''}:</p>
+ ${okd?'':`<div class="ft-adj"><p class="ft-p"><b>Sobrou uma diferença de ${ftRS(dif)}</b> entre ${FT.add?'o total informado e o que ficará lançado (já lançado + linhas novas)':'a fatura e o que será lançado (parcelas mantidas + linhas novas)'}. Indique onde lançá-la${dif<0?' (como o valor é negativo, entra como estorno)':''}:</p>
   <div class="ft-g"><label>Tipo<select id="ftAt">${tiposAll().map(t=>`<option${t==='Despesa'?' selected':''}>${t}</option>`).join('')}</select></label><label>Categoria<input id="ftAc" autocomplete="off"></label><label>Seção<input id="ftAs" autocomplete="off"></label><label>Subseção<input id="ftAu" autocomplete="off"></label></div>
   <label class="ck"><input type="checkbox" id="ftSk"> Não lançar a diferença (o total do mês ficará diferente da fatura)</label></div>`}
  ${P.warn.length?`<p class="ft-w">Nomes parecidos com outros já existentes: ${P.warn.map(esc).join('; ')}. Se estiver errado, volte e corrija.</p>`:''}
@@ -3373,8 +3398,8 @@ function ftS3(){
  ${pagos?`<p class="ft-w">Atenção: ${pagos} das linhas em Dinheiro que serão apagadas estão como Pago; as novas ficarão sem essa situação.</p>`:''}
  <h3 class="ft-h3">Será cadastrado</h3>
  <table class="ft-tbl ft-sm"><thead><tr><th>Tipo</th><th>Categoria</th><th>Seção</th><th>Subseção</th><th>Compras</th><th>Parcelas</th><th>Valor</th>${P.agg.some(e=>e.na)?'<th>Não alocado</th>':''}</tr></thead><tbody>${P.agg.map(e=>`<tr><td>${esc(e.t)}${e.t==='Terceiros'?' <span class="bg">+ Dinheiro</span>':''}</td><td>${esc(e.c)}</td><td>${esc(e.s)}</td><td>${esc(e.u)}</td><td class="ft-vl">${e.cnt}</td><td class="ft-vl">${e.n>1?e.n:''}</td><td class="ft-vl">${ftR2(e.sum)}</td>${P.agg.some(x=>x.na)?`<td class="ft-vl">${e.na?(e.pull>.004?ftR2(e.pull)+(e.pull<e.tot-.004?`<br><span class="bg">faltam ${ftR2(ftr(e.tot-e.pull))}</span>`:''):'<span class="bg">nada disponível</span>'):''}</td>`:''}</tr>`).join('')}</tbody></table>
- <details class="ft-det"><summary>Será apagado: ${P.del.length} linhas do ${esc(FT.card)} em ${ftML(FT.m)} (${ftRS(P.delSum)})${P.delCash.length?` e ${P.delCash.length} linhas em Dinheiro de Terceiros`:''}${P.delFut.length?` e ${P.delFut.length} parcelas futuras de um cadastro anterior desta fatura`:''}</summary><table class="ft-tbl ft-sm">${head}<tbody>${P.del.concat(P.delCash,P.delFut).map(tr).join('')}</tbody></table></details>
- <details class="ft-det"><summary>Será mantido: ${P.keep.length} linhas de parcelas já cadastradas (${ftRS(P.keepSum)})</summary><table class="ft-tbl ft-sm">${head}<tbody>${P.keep.map(trK).join('')}</tbody></table></details>`;
+ ${FT.add?`<p class="ft-w">Nada será apagado.</p>`:''}<details class="ft-det"${FT.add?' hidden':''}><summary>Será apagado: ${P.del.length} linhas do ${esc(FT.card)} em ${ftML(FT.m)} (${ftRS(P.delSum)})${P.delCash.length?` e ${P.delCash.length} linhas em Dinheiro de Terceiros`:''}${P.delFut.length?` e ${P.delFut.length} parcelas futuras de um cadastro anterior desta fatura`:''}</summary><table class="ft-tbl ft-sm">${head}<tbody>${P.del.concat(P.delCash,P.delFut).map(tr).join('')}</tbody></table></details>
+ <details class="ft-det"><summary>Será mantido: ${P.keep.length} linhas ${FT.add?'que já estão no cartão neste mês':'de parcelas já cadastradas'} (${ftRS(P.keepSum)})</summary><table class="ft-tbl ft-sm">${head}<tbody>${P.keep.map(trK).join('')}</tbody></table></details>`;
  if(!okd){
   combo('ftAc',()=>L('c'));
   combo('ftAs',()=>{const c=$('ftAc').value.trim();return uniq(D.filter(x=>!c||x.c===c).map(x=>x.s))});
@@ -3397,6 +3422,7 @@ function ftApply(){
   const g=nid++,mk=(fo,i,si)=>({id:nid++,g,t:e.t,f:fo,c:e.c,s:e.s||null,u:e.u||null,m:addM(FT.m,i),v:e.sum,si,o:false,fat:FT.card+'|'+FT.m});
   const first=D.length;
   for(let i=0;i<e.n;i++)D.push(mk(FT.card,i,null));
+  if(e.fk&&e.fk.length)D[first].fk=e.fk.slice();
   if(e.t==='Terceiros'){for(let i=0;i<e.n;i++)D.push(mk('Dinheiro',i,e.c||null));cash++}
   made++;
   if(e.na){
@@ -3414,7 +3440,7 @@ function ftApply(){
  try{Store.rascFat=ftRascL().filter(x=>!(x.card===FT.card&&x.m===FT.m))}catch(e){}
  try{const R=ftRules();FT.lines.forEach(l=>{if(l.cls&&l.cls.c&&!l.part)R[l.key]=l.cls});Store.touch()}catch(e){}
  ftClose();F.ini=F.fim=FT.m;F.forma='';F.sit='';setVis('real');refresh();
- toast(`Fatura ${FT.card} de ${ftML(FT.m)}: ${del.size} linhas apagadas e ${made} cadastradas${cash?` (${cash} de Terceiros também em Dinheiro)`:''}.${pulled>.004?` Puxado ${fmt(pulled)} do não alocado.`:''}`);
+ toast(`Fatura ${FT.card} de ${ftML(FT.m)}: ${FT.add?'nada apagado,':del.size+' linhas apagadas e'} ${made} cadastradas${cash?` (${cash} de Terceiros também em Dinheiro)`:''}.${pulled>.004?` Puxado ${fmt(pulled)} do não alocado.`:''}`);
 }
 $('bF').onclick=()=>ftCartoes();
 $('fat').addEventListener('click',e=>{
@@ -3455,7 +3481,7 @@ function ftRascHtml(){
  return `<div class="ft-rasc"><b>Faturas salvas para continuar</b>${L.map((r,i)=>`<div class="ft-rl"><span>${esc(r.card)} · ${ftML(r.m)} · ${r.lines.length} linhas · salva em ${qd(r.saved)}</span><span class="ft-rb"><button type="button" class="btn pri" data-a="rascC" data-i="${i}">Continuar</button><button type="button" class="btn" data-a="rascX" data-i="${i}">Descartar</button></span></div>`).join('')}</div>`;
 }
 function ftRascAtual(){ftCap();const tv=$('ftTot')?pv($('ftTot').value):null;if(tv!==null)FT.total=tv;
- return JSON.parse(JSON.stringify({card:FT.card,m:FT.m,name:FT.name,total:FT.total,raw:FT.raw,isCsv:FT.isCsv,inv:FT.inv,ofxTotal:FT.ofxTotal,net:FT.net,pay:FT.pay,lines:FT.lines,ign:FT.ign}))}
+ return JSON.parse(JSON.stringify({card:FT.card,m:FT.m,name:FT.name,total:FT.total,raw:FT.raw,isCsv:FT.isCsv,inv:FT.inv,ofxTotal:FT.ofxTotal,net:FT.net,pay:FT.pay,lines:FT.lines,ign:FT.ign,dup:FT.dup||[],add:!!FT.add,total0:FT.total0}))}
 function ftRascSalvar(){
  const r=ftRascAtual();FT._snap=JSON.stringify(r);r.saved=new Date().toISOString();
  Store.rascFat=ftRascL().filter(x=>!(x.card===r.card&&x.m===r.m)).concat(r);Store.touch();
@@ -3525,9 +3551,10 @@ function ftCap(){
 }
 $('fat').addEventListener('change',async e=>{
  const t=e.target;
- if(t.id==='ftCard')FT.card=t.value;
- else if(t.id==='ftMo'||t.id==='ftYr')FT.m=+$('ftYr').value*100+ +$('ftMo').value;
+ if(t.id==='ftCard'){FT.card=t.value;ftInfo()}
+ else if(t.id==='ftMo'||t.id==='ftYr'){FT.m=+$('ftYr').value*100+ +$('ftMo').value;ftInfo()}
  else if(t.id==='ftInv'){FT.inv=t.checked;ftBuild();ftInfo()}
+ else if(t.id==='ftAdd'){FT.add=t.checked;try{localStorage.setItem('mfp-ft-add',FT.add?'1':'0')}catch(err){}ftInfo()}
  else if(t.id==='ftFile'&&t.files[0]){
   try{await ftLoad(t.files[0]);ftErr('')}catch(err){FT.raw=[];ftInfo();ftErr(err.message)}
  }else if(t.classList.contains('ft-t')){const tr=t.closest('tr');tr.dataset.man=1;ftLock(tr);ftProp(tr)}
@@ -4218,7 +4245,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 #stBar button{border:1px solid var(--h-ln,#d8dde3);background:transparent;color:inherit;border-radius:8px;padding:5px 11px;font:inherit;cursor:pointer}
 #stBar button:hover{background:rgba(127,127,127,.12)}
 </style>
-<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 2.3.1 - 21/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
+<div id="stBar"><span id="stMsg">Carregando dados…</span><button type="button" id="stEx">Exportar backup</button><button type="button" id="stIm">Importar backup</button><span id="stVer">Versão 2.4.0 - 22/12/2026</span><button type="button" id="stRe" hidden>Reconectar</button><button type="button" id="stOut">Sair</button><span class="st-user" id="stUser"></span><input type="file" id="stFile" accept=".json,application/json" hidden></div>
 <script>
 document.querySelectorAll('.h-kpi').forEach(k=>{const ic=k.querySelector('.h-ico'),sv=ic&&ic.querySelector('svg');if(!sv||k.querySelector('.h-mark'))return;const c=sv.cloneNode(true);c.removeAttribute('width');c.removeAttribute('height');c.setAttribute('class','h-mark'+(ic.classList.contains('r')?' r':ic.classList.contains('n')?' n':''));c.setAttribute('stroke-width','1.2');c.setAttribute('aria-hidden','true');k.appendChild(c)});
 document.getElementById('stEx').onclick=()=>Store.exportar();
@@ -4586,7 +4613,7 @@ html.cf-lock #login{display:flex}
       </section>
       <section class="lp-feats" aria-label="O que o app faz"><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h2>Início</h2><p>O mês numa olhada: saldo, despesas, receitas, faturas dos cartões e a conferência entre o que foi pago e a conta.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><h2>Movimentações Financeiras</h2><p>Orçado × realizado por tipo, categoria e seção, com vários anos lado a lado e a fatura do cartão importada em poucos cliques.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></svg></div><h2>Conta Bancária</h2><p>Contas e subcontas com saldo. O que é marcado como pago entra sozinho na conta corrente.</p></article><article class="lp-f"><div class="lp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg></div><h2>Meus Investimentos</h2><p>Carteira comparada ao CDI, ao IPCA e ao Ibovespa, proventos, projeções e o imposto de cada resgate.</p></article></section>
     </main>
-    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 2.3.1 - 21/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
+    <footer class="lp-foot"><p>Minhas Finanças Pessoais</p><p class="lp-ver">Versão 2.4.0 - 22/12/2026</p><p class="lp-pr"><a href="privacidade.html">Política de privacidade</a></p></footer>
   </div>
 </div>
 <script>
